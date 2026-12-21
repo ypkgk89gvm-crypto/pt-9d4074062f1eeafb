@@ -1,0 +1,537 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		02101AD77A646C29D08F9C86 /* CelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5BF871EE9D0B7C396821F44 /* CelebrationView.swift */; };
+		069AC60701E06319E682D301 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC000E9C95A9EDFA842F728F /* SettingsView.swift */; };
+		085D96187315D675E7EC4281 /* PracticeSessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1159F63559EC3DCA163EB3B /* PracticeSessionController.swift */; };
+		0D4170E69219448F1C351462 /* dad-celebrate.gif in Resources */ = {isa = PBXBuildFile; fileRef = 6809161D56D385E20D8CF2D6 /* dad-celebrate.gif */; };
+		1CC0A4DA47F758E77EAD5D37 /* AudioCaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A3E304989541DACC4420177 /* AudioCaptureEngine.swift */; };
+		3045D63A7274B8A2EB393493 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA15BB630D73F14CF1BDB0CB /* ProfileStore.swift */; };
+		40CB8A888C3CFE1AAE667090 /* SessionLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = E45D7FC2A7A59E5BC0636FF5 /* SessionLogger.swift */; };
+		436B3C27E145BD8D596B63BA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE15BF7EC9F6214C83712260 /* Models.swift */; };
+		62B180E1054AAA4052417B6A /* PracticeTimerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C09864EFEA76A15D4A5502 /* PracticeTimerApp.swift */; };
+		825A40B95CF425884FFEC71B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8161FB06DB3D3A5BEED0BB33 /* Theme.swift */; };
+		8DDDB518D3E2CBDA2A46CBCA /* MetronomeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 999C836A0B75293B71116D32 /* MetronomeEngine.swift */; };
+		97C08CF3EB5C5D6C7E667574 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B5BA5F643091DE9312EF3E2 /* SettingsStore.swift */; };
+		9ADEC9EF357FA21E62CF0159 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A773B7859475591C111BCCE /* HomeView.swift */; };
+		AE0FE472AA7EDEA7777E2DA7 /* SessionLoggerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF979262E2FB9D3D033141F /* SessionLoggerTests.swift */; };
+		B4AED6715954C262A72F2650 /* MusicSpeechClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BC2E32BACDAFD9FC142EDA /* MusicSpeechClassifier.swift */; };
+		BAEE80FC763C720C2A91C834 /* ClassifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2354AF5F55D93D04FAB24E94 /* ClassifierTests.swift */; };
+		CD8386135A672DB70E206228 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12386F31F81A9E9629E6CA0B /* AppModel.swift */; };
+		D472E6A06E6A90BD92C13983 /* TimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D4A86A85486E20C98248C9F /* TimerView.swift */; };
+		ED7B5313D80B5AC049B29D04 /* ProfileStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8B4D33DF497C3FA1330DA83 /* ProfileStoreTests.swift */; };
+		F4DDAD9141A1F306C3DF9768 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0644F6EB995196084B0A0035 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E68559A1899B7537898543A0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CC4E7417C51BBAFA994D2E9D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C308B1A2B2A90BF2627448B7;
+			remoteInfo = PracticeTimer;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0644F6EB995196084B0A0035 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		12386F31F81A9E9629E6CA0B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		134D405DA98CBA596CC1BBA0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1A773B7859475591C111BCCE /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		1D4A86A85486E20C98248C9F /* TimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerView.swift; sourceTree = "<group>"; };
+		2354AF5F55D93D04FAB24E94 /* ClassifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClassifierTests.swift; sourceTree = "<group>"; };
+		2A3E304989541DACC4420177 /* AudioCaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureEngine.swift; sourceTree = "<group>"; };
+		671EBD30F561DCB5EF7A989A /* PracticeTimer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PracticeTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6809161D56D385E20D8CF2D6 /* dad-celebrate.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = "dad-celebrate.gif"; sourceTree = "<group>"; };
+		72C09864EFEA76A15D4A5502 /* PracticeTimerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeTimerApp.swift; sourceTree = "<group>"; };
+		8161FB06DB3D3A5BEED0BB33 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		8629C5EAE365EE9D19B90429 /* PracticeTimerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PracticeTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		999C836A0B75293B71116D32 /* MetronomeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetronomeEngine.swift; sourceTree = "<group>"; };
+		9B5BA5F643091DE9312EF3E2 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		A0BC2E32BACDAFD9FC142EDA /* MusicSpeechClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicSpeechClassifier.swift; sourceTree = "<group>"; };
+		A1159F63559EC3DCA163EB3B /* PracticeSessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeSessionController.swift; sourceTree = "<group>"; };
+		BAF979262E2FB9D3D033141F /* SessionLoggerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLoggerTests.swift; sourceTree = "<group>"; };
+		C8B4D33DF497C3FA1330DA83 /* ProfileStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStoreTests.swift; sourceTree = "<group>"; };
+		DA15BB630D73F14CF1BDB0CB /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		DE15BF7EC9F6214C83712260 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		E45D7FC2A7A59E5BC0636FF5 /* SessionLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLogger.swift; sourceTree = "<group>"; };
+		EC000E9C95A9EDFA842F728F /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F5BF871EE9D0B7C396821F44 /* CelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelebrationView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		321D7937964B2AEDFC182BA8 /* PracticeTimerTests */ = {
+			isa = PBXGroup;
+			children = (
+				2354AF5F55D93D04FAB24E94 /* ClassifierTests.swift */,
+				C8B4D33DF497C3FA1330DA83 /* ProfileStoreTests.swift */,
+				BAF979262E2FB9D3D033141F /* SessionLoggerTests.swift */,
+			);
+			path = PracticeTimerTests;
+			sourceTree = "<group>";
+		};
+		4886063520D0E0A59F5E6B1B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				F5BF871EE9D0B7C396821F44 /* CelebrationView.swift */,
+				1A773B7859475591C111BCCE /* HomeView.swift */,
+				EC000E9C95A9EDFA842F728F /* SettingsView.swift */,
+				8161FB06DB3D3A5BEED0BB33 /* Theme.swift */,
+				1D4A86A85486E20C98248C9F /* TimerView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		4BA0FC9CD657FE65B6BE6A87 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				DA15BB630D73F14CF1BDB0CB /* ProfileStore.swift */,
+				E45D7FC2A7A59E5BC0636FF5 /* SessionLogger.swift */,
+				9B5BA5F643091DE9312EF3E2 /* SettingsStore.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		6AA6E5C82AD0501768F2462E /* PracticeTimer */ = {
+			isa = PBXGroup;
+			children = (
+				12386F31F81A9E9629E6CA0B /* AppModel.swift */,
+				0644F6EB995196084B0A0035 /* Assets.xcassets */,
+				134D405DA98CBA596CC1BBA0 /* Info.plist */,
+				A1159F63559EC3DCA163EB3B /* PracticeSessionController.swift */,
+				72C09864EFEA76A15D4A5502 /* PracticeTimerApp.swift */,
+				CC5745DFEB6EF49D23F683C2 /* Audio */,
+				A750A3051B4F4A997FB8A3DA /* Models */,
+				4BA0FC9CD657FE65B6BE6A87 /* Persistence */,
+				E80B92C256AF67AD3599D25A /* Resources */,
+				4886063520D0E0A59F5E6B1B /* Views */,
+			);
+			path = PracticeTimer;
+			sourceTree = "<group>";
+		};
+		7F97A8C5046C7EE5CACA33BD = {
+			isa = PBXGroup;
+			children = (
+				6AA6E5C82AD0501768F2462E /* PracticeTimer */,
+				321D7937964B2AEDFC182BA8 /* PracticeTimerTests */,
+				F9D024D12DAC10B645CFDB60 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A750A3051B4F4A997FB8A3DA /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				DE15BF7EC9F6214C83712260 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		CC5745DFEB6EF49D23F683C2 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				2A3E304989541DACC4420177 /* AudioCaptureEngine.swift */,
+				999C836A0B75293B71116D32 /* MetronomeEngine.swift */,
+				A0BC2E32BACDAFD9FC142EDA /* MusicSpeechClassifier.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		E80B92C256AF67AD3599D25A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				6809161D56D385E20D8CF2D6 /* dad-celebrate.gif */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F9D024D12DAC10B645CFDB60 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				671EBD30F561DCB5EF7A989A /* PracticeTimer.app */,
+				8629C5EAE365EE9D19B90429 /* PracticeTimerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		21391056860832758ED6E15B /* PracticeTimerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 17A458A163A972391D5EA7CA /* Build configuration list for PBXNativeTarget "PracticeTimerTests" */;
+			buildPhases = (
+				90F80FFE6E218689059460EA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C3D6F1D8C9FDC52F37CBBC14 /* PBXTargetDependency */,
+			);
+			name = PracticeTimerTests;
+			packageProductDependencies = (
+			);
+			productName = PracticeTimerTests;
+			productReference = 8629C5EAE365EE9D19B90429 /* PracticeTimerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C308B1A2B2A90BF2627448B7 /* PracticeTimer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1082D8215DA76F1AAC243EE9 /* Build configuration list for PBXNativeTarget "PracticeTimer" */;
+			buildPhases = (
+				60BF1641616C7A3B801C591F /* Sources */,
+				70AF220402C4056031B0B7D4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PracticeTimer;
+			packageProductDependencies = (
+			);
+			productName = PracticeTimer;
+			productReference = 671EBD30F561DCB5EF7A989A /* PracticeTimer.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CC4E7417C51BBAFA994D2E9D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					21391056860832758ED6E15B = {
+						ProvisioningStyle = Automatic;
+					};
+					C308B1A2B2A90BF2627448B7 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = B1CFAB0FBEB02991B74A9C8A /* Build configuration list for PBXProject "PracticeTimer" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7F97A8C5046C7EE5CACA33BD;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F9D024D12DAC10B645CFDB60 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C308B1A2B2A90BF2627448B7 /* PracticeTimer */,
+				21391056860832758ED6E15B /* PracticeTimerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		70AF220402C4056031B0B7D4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4DDAD9141A1F306C3DF9768 /* Assets.xcassets in Resources */,
+				0D4170E69219448F1C351462 /* dad-celebrate.gif in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		60BF1641616C7A3B801C591F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD8386135A672DB70E206228 /* AppModel.swift in Sources */,
+				1CC0A4DA47F758E77EAD5D37 /* AudioCaptureEngine.swift in Sources */,
+				02101AD77A646C29D08F9C86 /* CelebrationView.swift in Sources */,
+				9ADEC9EF357FA21E62CF0159 /* HomeView.swift in Sources */,
+				8DDDB518D3E2CBDA2A46CBCA /* MetronomeEngine.swift in Sources */,
+				436B3C27E145BD8D596B63BA /* Models.swift in Sources */,
+				B4AED6715954C262A72F2650 /* MusicSpeechClassifier.swift in Sources */,
+				085D96187315D675E7EC4281 /* PracticeSessionController.swift in Sources */,
+				62B180E1054AAA4052417B6A /* PracticeTimerApp.swift in Sources */,
+				3045D63A7274B8A2EB393493 /* ProfileStore.swift in Sources */,
+				40CB8A888C3CFE1AAE667090 /* SessionLogger.swift in Sources */,
+				97C08CF3EB5C5D6C7E667574 /* SettingsStore.swift in Sources */,
+				069AC60701E06319E682D301 /* SettingsView.swift in Sources */,
+				825A40B95CF425884FFEC71B /* Theme.swift in Sources */,
+				D472E6A06E6A90BD92C13983 /* TimerView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		90F80FFE6E218689059460EA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BAEE80FC763C720C2A91C834 /* ClassifierTests.swift in Sources */,
+				ED7B5313D80B5AC049B29D04 /* ProfileStoreTests.swift in Sources */,
+				AE0FE472AA7EDEA7777E2DA7 /* SessionLoggerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C3D6F1D8C9FDC52F37CBBC14 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C308B1A2B2A90BF2627448B7 /* PracticeTimer */;
+			targetProxy = E68559A1899B7537898543A0 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2338C9815F8C174632687C62 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		58940CA22403DF0E7C227D9D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PracticeTimer/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wagner.practicetimer;
+				PRODUCT_NAME = PracticeTimer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		683091362DA1C306B32A4291 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = PracticeTimer/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wagner.practicetimer;
+				PRODUCT_NAME = PracticeTimer;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A40857EB8B932A9807B3C1AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B6415CCE01899EB2B417EFC9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wagner.practicetimer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PracticeTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PracticeTimer";
+			};
+			name = Release;
+		};
+		F29E7CF45F777C3937E00638 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.wagner.practicetimer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PracticeTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PracticeTimer";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1082D8215DA76F1AAC243EE9 /* Build configuration list for PBXNativeTarget "PracticeTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				683091362DA1C306B32A4291 /* Debug */,
+				58940CA22403DF0E7C227D9D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		17A458A163A972391D5EA7CA /* Build configuration list for PBXNativeTarget "PracticeTimerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F29E7CF45F777C3937E00638 /* Debug */,
+				B6415CCE01899EB2B417EFC9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B1CFAB0FBEB02991B74A9C8A /* Build configuration list for PBXProject "PracticeTimer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2338C9815F8C174632687C62 /* Debug */,
+				A40857EB8B932A9807B3C1AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CC4E7417C51BBAFA994D2E9D /* Project object */;
+}
