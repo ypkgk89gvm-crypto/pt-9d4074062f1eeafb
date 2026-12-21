@@ -1,0 +1,56 @@
+name: PracticeTimer
+options:
+  bundleIdPrefix: com.wagner
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    SUPPORTS_MACCATALYST: false
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+targets:
+  PracticeTimer:
+    type: application
+    platform: iOS
+    sources:
+      - path: PracticeTimer
+        excludes:
+          - Resources/dad-celebrate.gif
+      - path: PracticeTimer/Resources/dad-celebrate.gif
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wagner.practicetimer
+        PRODUCT_NAME: PracticeTimer
+        INFOPLIST_FILE: PracticeTimer/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""
+    scheme:
+      testTargets:
+        - PracticeTimerTests
+  PracticeTimerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PracticeTimerTests
+    dependencies:
+      - target: PracticeTimer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wagner.practicetimer.tests
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PracticeTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PracticeTimer"
+        BUNDLE_LOADER: "$(TEST_HOST)"
