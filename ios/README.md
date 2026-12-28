@@ -1,4 +1,4 @@
-# Wagner Practice Timer (native iPad / iPhone)
+# Practice Timer - Music Log (native iPad / iPhone)
 
 This folder is a native Swift / SwiftUI app for the Wagner kids' practice timer. It lives only under `ios/` so the GitHub Pages site on `main` (`index.html`, `Code.gs`, and the rest of the web app) stays unchanged.
 
@@ -7,7 +7,7 @@ The app is iPad-first (landscape and portrait) and also runs on iPhone. It needs
 - Bundle ID: `com.mereladybug.practicetimer`
 - Team ID: `VG5W63QKRS`
 - Display name: **Practice Timer**
-- App Store Connect name: **Wagner Practice Timer** (Apple ID `6852917150`)
+- App Store Connect name: **Practice Timer - Music Log** (Apple ID `6852917150`)
 - Version: `1.0` (build `1`, overridden in CI)
 
 ## What it does
@@ -75,7 +75,7 @@ The Simulator microphone is unreliable on some Macs (CoreAudio can stall). Use a
 
 ## TestFlight (paid Apple Developer account)
 
-App Store Connect is already set up for **Wagner Practice Timer** (Apple ID `6852917150`) with bundle ID `com.mereladybug.practicetimer`. Do not submit the app for App Store review just to use TestFlight.
+App Store Connect is already set up for **Practice Timer - Music Log** (Apple ID `6852917150`) with bundle ID `com.mereladybug.practicetimer`. Do not submit the app for App Store review just to use TestFlight.
 
 ### Upload from Xcode
 
