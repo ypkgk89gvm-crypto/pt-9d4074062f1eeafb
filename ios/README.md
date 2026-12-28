@@ -4,6 +4,12 @@ This folder is a native Swift / SwiftUI app for the Wagner kids' practice timer.
 
 The app is iPad-first (landscape and portrait) and also runs on iPhone. It needs iPadOS / iOS 17 or newer. There are no paid third-party libraries.
 
+- Bundle ID: `com.mereladybug.practicetimer`
+- Team ID: `VG5W63QKRS`
+- Display name: **Practice Timer**
+- App Store Connect name: **Wagner Practice Timer** (Apple ID `6852917150`)
+- Version: `1.0` (build `1`, overridden in CI)
+
 ## What it does
 
 - Home cards for each saved kid + instrument, with today's progress toward the daily target.
@@ -46,39 +52,56 @@ Unit tests (Simulator, no signing):
 ```bash
 cd ios
 xcodebuild test -project PracticeTimer.xcodeproj -scheme PracticeTimer \
-  -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)'
+  -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
 If that simulator name is missing, list devices with `xcrun simctl list devices available` and substitute an installed iPad.
 
 The Simulator microphone is unreliable on some Macs (CoreAudio can stall). Use a real iPad to calibrate Audio & Sensitivity. The clock, cards, metronome, settings, and celebration can still be checked in Simulator.
 
-## Install onto Richard's iPad with a free Apple ID (cable)
+## Install onto Richard's iPad with Xcode (paid team)
 
-A free Apple ID can install the app for personal use. The install lasts about 7 days, then you run it from Xcode again. No paid developer account is required for this path.
-
-1. On the Mac, open **Xcode → Settings → Accounts** and sign in with the Apple ID you use on the iPad.
+1. On the Mac, open **Xcode → Settings → Accounts** and sign in with the Apple ID for team `VG5W63QKRS`.
 2. Plug the iPad into the Mac with a cable. Unlock the iPad and tap **Trust** if asked.
 3. Open `ios/PracticeTimer.xcodeproj`.
 4. Select the **PracticeTimer** target → **Signing & Capabilities**.
    - Check **Automatically manage signing**.
-   - Set **Team** to your Personal Team (the free Apple ID).
-   - If Xcode says the bundle id is taken, change `com.wagner.practicetimer` to something unique such as `com.richard.wagnertimer`.
+   - Set **Team** to the paid team (`VG5W63QKRS`).
+   - Confirm the bundle identifier is `com.mereladybug.practicetimer`.
 5. In the toolbar, choose your **iPad** (not a simulator) as the run destination.
 6. Press Run (▶). The first time, Xcode may ask you to enable Developer Mode on the iPad: **Settings → Privacy & Security → Developer Mode**.
-7. On the iPad, if the app will not open: **Settings → General → VPN & Device Management** → trust the developer certificate for your Apple ID.
-8. Allow the microphone when the app asks, so it can hear practice.
+7. Allow the microphone when the app asks, so it can hear practice.
 
 ## TestFlight (paid Apple Developer account)
 
-Use this only after you already have a paid Apple Developer Program membership. Do not enroll from this project.
+App Store Connect is already set up for **Wagner Practice Timer** (Apple ID `6852917150`) with bundle ID `com.mereladybug.practicetimer`. Do not submit the app for App Store review just to use TestFlight.
 
-1. Sign in to Xcode with the paid team (**Xcode → Settings → Accounts**).
-2. Select the PracticeTimer target → **Signing & Capabilities** → Team = your paid team. Keep or adjust the bundle identifier so it is unique in that team.
-3. In [App Store Connect](https://appstoreconnect.apple.com), create an app record with that bundle id (iOS platform). You do not need to submit it for App Store review to use TestFlight.
-4. In Xcode, set the destination to **Any iOS Device (arm64)**.
-5. **Product → Archive**. When the Organizer opens, choose **Distribute App → App Store Connect → Upload**.
-6. In App Store Connect, open the app → **TestFlight**, wait for processing, add Richard as an internal tester, and install **TestFlight** on the iPad to download the build.
+### Upload from Xcode
+
+1. Sign in to Xcode with team `VG5W63QKRS` (**Xcode → Settings → Accounts**).
+2. Select the PracticeTimer target → **Signing & Capabilities** → Team = `VG5W63QKRS`, bundle ID `com.mereladybug.practicetimer`.
+3. In Xcode, set the destination to **Any iOS Device (arm64)**.
+4. **Product → Archive**. When the Organizer opens, choose **Distribute App → App Store Connect → Upload**.
+5. In App Store Connect, open the app → **TestFlight**, wait for processing, add Richard as an internal tester, and install **TestFlight** on the iPad to download the build.
+
+`ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, so export compliance should not stall the upload.
+
+### Upload from GitHub Actions
+
+The workflow `.github/workflows/ios-testflight.yml` is manual only (`workflow_dispatch`) and runs on `macos-15`. It uses these repository secrets:
+
+- `ASC_KEY_ID`
+- `ASC_ISSUER_ID`
+- `ASC_PRIVATE_KEY_B64`
+- `APPLE_TEAM_ID`
+
+To upload:
+
+1. Open the repository on GitHub → **Actions** → **iOS TestFlight** → **Run workflow**.
+2. Optionally enter a `build_number`. If left blank, the workflow uses the GitHub run number as `CURRENT_PROJECT_VERSION`.
+3. The job archives the app, exports with `ios/ExportOptions.plist` (`method: app-store-connect`, `destination: upload`, automatic signing, team `VG5W63QKRS`), and uploads to TestFlight.
+4. After processing in App Store Connect, install the build from the TestFlight app on the iPad.
 
 ## Regenerating the Xcode project
 
