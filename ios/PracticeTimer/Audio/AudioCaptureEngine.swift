@@ -90,7 +90,7 @@ final class AudioCaptureEngine: ObservableObject {
             try session.setCategory(
                 .playAndRecord,
                 mode: .measurement,
-                options: [.defaultToSpeaker, .allowBluetoothHFP, .mixWithOthers]
+                options: [.defaultToSpeaker, .allowBluetooth, .mixWithOthers]
             )
             try session.setPreferredSampleRate(44100)
             try session.setPreferredIOBufferDuration(0.023)
