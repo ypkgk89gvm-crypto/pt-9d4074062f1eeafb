@@ -1,0 +1,58 @@
+name: PracticeTimer
+options:
+  bundleIdPrefix: com.mereladybug
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  xcodeVersion: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    SUPPORTS_MACCATALYST: false
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: VG5W63QKRS
+    CODE_SIGN_STYLE: Automatic
+targets:
+  PracticeTimer:
+    type: application
+    platform: iOS
+    sources:
+      - path: PracticeTimer
+        excludes:
+          - Resources/dad-celebrate.gif
+      - path: PracticeTimer/Resources/dad-celebrate.gif
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mereladybug.practicetimer
+        PRODUCT_NAME: PracticeTimer
+        INFOPLIST_FILE: PracticeTimer/Info.plist
+        GENERATE_INFOPLIST_FILE: false
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: VG5W63QKRS
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    scheme:
+      testTargets:
+        - PracticeTimerTests
+  PracticeTimerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PracticeTimerTests
+    dependencies:
+      - target: PracticeTimer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mereladybug.practicetimer.tests
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: VG5W63QKRS
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/PracticeTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PracticeTimer"
+        BUNDLE_LOADER: "$(TEST_HOST)"
