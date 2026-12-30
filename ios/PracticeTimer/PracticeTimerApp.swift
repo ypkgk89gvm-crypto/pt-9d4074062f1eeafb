@@ -9,7 +9,7 @@ struct PracticeTimerApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
-                .preferredColorScheme(.light)
+                .tint(Theme.accent)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {

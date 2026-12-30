@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer-core'); const http = require('http'); const fs = require('fs');
 const URL = process.argv[2] || 'http://localhost:8770/'; const tag = URL.includes('github.io') ? 'live' : 'local';
-const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/practice-timer/index.html')); }).listen(8770);
+const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/index.html')); }).listen(8770);
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const R = []; const ok = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' ' + JSON.stringify(x) : ''));
 const sizes = [['ipad-landscape',1024,768],['ipad-portrait',768,1024],['ipadair-landscape',1180,820],['phone-portrait',375,667],['phone-big',390,844],['phone-landscape',667,375]];
 (async () => {
@@ -11,12 +11,14 @@ const sizes = [['ipad-landscape',1024,768],['ipad-portrait',768,1024],['ipadair-
   await p.setRequestInterception(true); p.on('request', r => (r.method()==='POST'||r.url().includes('script.google.com')) ? r.abort() : r.continue());
   await p.setViewport({ width: 1024, height: 768, hasTouch: true, isMobile: true });
   await p.goto(URL + '?v=' + Date.now(), { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { localStorage.setItem('wpt.profiles', JSON.stringify([{name:'Player 1',instrument:'Piano',minutes:40,emoji:'🎹',color:'#C46B3A'},{name:'Player 1',instrument:'Trumpet',minutes:25,emoji:'🎺',color:'#2F6F8F'},{name:'Player 2',instrument:'Piano',minutes:20,emoji:'🎹',color:'#3D8B6E'},{name:'Player 3',instrument:'Violin',minutes:20,emoji:'🎻',color:'#8B5E83'}])); localStorage.setItem('wpt.onboarded', 'true'); });
+  await p.reload({ waitUntil: 'networkidle2' });
   // worst case: today's progress on cards + a saved-time notice
   await p.evaluate(() => { const w = window.__wpt; const d = w.dayOf(); const m = {}; w.KIDS.forEach((k, i) => m[k.name + '|' + k.instrument] = i * 200); w.store.set('day.' + d, m); });
   await p.reload({ waitUntil: 'networkidle2' });
   for (const withToast of [false, true]) for (const [name, w, h] of sizes) {
     await p.setViewport({ width: w, height: h, hasTouch: true, isMobile: true }); await sleep(300);
-    if (withToast) await p.evaluate(() => { const t = document.getElementById('toast'); t.textContent = 'No sound for 3 minutes, so practice was saved and ended. Eden · Piano: 6:40 of 20:00 saved for today. Tap your name to pick up where you left off.'; t.className = 'toast on warn'; });
+    if (withToast) await p.evaluate(() => { const t = document.getElementById('toast'); t.textContent = 'No sound for 3 minutes, so practice was saved and ended. Player 2 · Piano: 6:40 of 20:00 saved for today. Tap a musician to pick up where you left off.'; t.className = 'toast on warn'; });
     const r = await p.evaluate(() => {
       const ov = (a, b) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
       const note = document.querySelector('#pick .note').getBoundingClientRect(); const cards = [...document.querySelectorAll('.kid')].map(k => k.getBoundingClientRect());

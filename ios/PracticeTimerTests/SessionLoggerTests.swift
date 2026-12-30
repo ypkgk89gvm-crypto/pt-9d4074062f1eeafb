@@ -30,7 +30,7 @@ final class SessionLoggerTests: XCTestCase {
     }
 
     func testLocalCSVAndJSONWriting() throws {
-        let profile = KidProfile.familyDefaults[0]
+        let profile = KidProfile(name: "Player 1", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#C46B3A")
         let started = Date(timeIntervalSince1970: 1_767_000_000)
         let row = logger.makeRow(
             profile: profile,
@@ -41,9 +41,9 @@ final class SessionLoggerTests: XCTestCase {
             completed: false,
             endedBy: .end
         )
-        XCTAssertEqual(row.kid, "Abram")
+        XCTAssertEqual(row.kid, "Player 1")
         XCTAssertEqual(row.instrument, "Piano")
-        XCTAssertEqual(row.target, 40)
+        XCTAssertEqual(row.target, 20)
         XCTAssertEqual(row.actual, 1.5)
         XCTAssertEqual(row.completed, "No")
         XCTAssertEqual(row.endedBy, "end")
@@ -51,7 +51,7 @@ final class SessionLoggerTests: XCTestCase {
         try logger.write(row: row, to: tempDir)
         let csv = try String(contentsOf: logger.localCSVURL, encoding: .utf8)
         XCTAssertTrue(csv.contains("Date,Start time,Kid,Instrument"))
-        XCTAssertTrue(csv.contains("Abram,Piano,40,1.5,No"))
+        XCTAssertTrue(csv.contains("Player 1,Piano,20,1.5,No"))
 
         let data = try Data(contentsOf: logger.localJSONURL)
         let rows = try JSONDecoder().decode([SessionLogRow].self, from: data)
@@ -70,13 +70,13 @@ final class SessionLoggerTests: XCTestCase {
         let row = SessionLogRow(
             date: "2026-01-15",
             start: "16:05",
-            kid: "Abram",
+            kid: "Player 1",
             instrument: "Trumpet",
             target: 25,
             actual: 25,
             completed: "Yes",
             length: 31.2,
-            id: "123-Abram-Trumpet",
+            id: "123-Player 1-Trumpet",
             coaching: "",
             dayTotal: 25,
             endedBy: "done"
@@ -85,7 +85,7 @@ final class SessionLoggerTests: XCTestCase {
         let obj = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let rows = obj["rows"] as! [[String: Any]]
         XCTAssertEqual(rows.count, 1)
-        XCTAssertEqual(rows[0]["kid"] as? String, "Abram")
+        XCTAssertEqual(rows[0]["kid"] as? String, "Player 1")
         XCTAssertEqual(rows[0]["instrument"] as? String, "Trumpet")
         XCTAssertEqual(rows[0]["target"] as? Int, 25)
         XCTAssertEqual(rows[0]["completed"] as? String, "Yes")

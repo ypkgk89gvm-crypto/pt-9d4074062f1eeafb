@@ -29,28 +29,109 @@ struct KidProfile: Identifiable, Codable, Equatable, Hashable {
 
     var color: Color { Color(hex: colorHex) }
 
-    static let familyDefaults: [KidProfile] = [
-        KidProfile(name: "Abram", instrument: "Piano", minutes: 40, emoji: "🎹", colorHex: "#7C6CF2"),
-        KidProfile(name: "Abram", instrument: "Trumpet", minutes: 25, emoji: "🎺", colorHex: "#C46E1A"),
-        KidProfile(name: "Eden", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#F06292"),
-        KidProfile(name: "Ellis", instrument: "Violin", minutes: 20, emoji: "🎻", colorHex: "#26A69A")
+    static let palette: [String] = [
+        "#C46B3A", "#2F6F8F", "#3D8B6E", "#8B5E83", "#C4922A", "#4F6D7A", "#B85C38", "#5C6B4A"
     ]
+
+    static let avatarChoices: [String] = [
+        "🎹", "🎸", "🎻", "🎺", "🥁", "🎤", "🎷", "🪕", "🎼", "🎵", "⭐️", "🌟"
+    ]
+
+    static func blank(index: Int = 0) -> KidProfile {
+        KidProfile(
+            name: "",
+            instrument: InstrumentPreset.piano.rawValue,
+            minutes: 20,
+            emoji: InstrumentPreset.piano.emoji,
+            colorHex: palette[index % palette.count]
+        )
+    }
+
+    static func playerOne() -> KidProfile {
+        KidProfile(
+            name: "Player 1",
+            instrument: InstrumentPreset.piano.rawValue,
+            minutes: 20,
+            emoji: InstrumentPreset.piano.emoji,
+            colorHex: palette[0]
+        )
+    }
 }
 
 enum InstrumentPreset: String, Codable, CaseIterable, Identifiable {
     case piano = "Piano"
+    case guitar = "Guitar"
+    case bass = "Bass"
     case violin = "Violin"
+    case viola = "Viola"
+    case cello = "Cello"
+    case flute = "Flute"
+    case clarinet = "Clarinet"
+    case saxophone = "Saxophone"
     case trumpet = "Trumpet"
+    case trombone = "Trombone"
+    case frenchHorn = "French horn"
+    case drums = "Drums / percussion"
+    case voice = "Voice"
+    case ukulele = "Ukulele"
+    case harp = "Harp"
     case general = "General"
 
     var id: String { rawValue }
 
+    var title: String {
+        self == .general ? "Other / custom" : rawValue
+    }
+
+    var emoji: String {
+        switch self {
+        case .piano: return "🎹"
+        case .guitar, .bass, .ukulele: return "🎸"
+        case .violin, .viola, .cello, .harp: return "🎻"
+        case .flute, .clarinet: return "🎶"
+        case .saxophone: return "🎷"
+        case .trumpet, .trombone, .frenchHorn: return "🎺"
+        case .drums: return "🥁"
+        case .voice: return "🎤"
+        case .general: return "🎵"
+        }
+    }
+
+    var symbolName: String {
+        switch self {
+        case .piano: return "pianokeys"
+        case .guitar, .bass, .ukulele, .harp: return "guitars"
+        case .violin, .viola, .cello: return "music.quarternote.3"
+        case .flute, .clarinet, .saxophone: return "music.note"
+        case .trumpet, .trombone, .frenchHorn: return "music.mic"
+        case .drums: return "drum"
+        case .voice: return "music.mic"
+        case .general: return "music.note.list"
+        }
+    }
+
     static func matching(instrument: String) -> InstrumentPreset {
-        switch instrument.lowercased() {
-        case "piano": return .piano
-        case "violin": return .violin
-        case "trumpet": return .trumpet
-        default: return .general
+        let key = instrument.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch key {
+        case "piano", "keyboard", "keys": return .piano
+        case "guitar", "electric guitar", "acoustic guitar": return .guitar
+        case "bass", "bass guitar", "electric bass", "upright bass", "double bass": return .bass
+        case "violin", "fiddle": return .violin
+        case "viola": return .viola
+        case "cello": return .cello
+        case "flute", "piccolo": return .flute
+        case "clarinet": return .clarinet
+        case "saxophone", "sax", "alto sax", "tenor sax": return .saxophone
+        case "trumpet", "cornet": return .trumpet
+        case "trombone": return .trombone
+        case "french horn", "horn": return .frenchHorn
+        case "drums", "drum", "percussion", "drums / percussion", "drum kit": return .drums
+        case "voice", "vocals", "singing", "choir": return .voice
+        case "ukulele", "uke": return .ukulele
+        case "harp": return .harp
+        case "other", "custom", "general", "other / custom": return .general
+        default:
+            return InstrumentPreset.allCases.first { $0.rawValue.lowercased() == key } ?? .general
         }
     }
 
@@ -58,10 +139,50 @@ enum InstrumentPreset: String, Codable, CaseIterable, Identifiable {
     var preferredRange: (lo: Float, hi: Float) {
         switch self {
         case .piano: return (80, 2200)
+        case .guitar: return (80, 1200)
+        case .bass: return (40, 400)
         case .violin: return (190, 3200)
+        case .viola: return (130, 2000)
+        case .cello: return (65, 1200)
+        case .flute: return (250, 2500)
+        case .clarinet: return (140, 1800)
+        case .saxophone: return (100, 1400)
         case .trumpet: return (145, 1600)
+        case .trombone: return (80, 900)
+        case .frenchHorn: return (80, 900)
+        case .drums: return (40, 800)
+        case .voice: return (80, 1100)
+        case .ukulele: return (250, 900)
+        case .harp: return (60, 2000)
         case .general: return (70, 3200)
         }
+    }
+
+    /// Starting mic defaults when this instrument is chosen. Users can still edit them.
+    var suggestedSensitivity: Double {
+        switch self {
+        case .drums: return 7
+        case .flute, .violin, .ukulele, .voice: return 6
+        case .bass, .trombone, .frenchHorn: return 5
+        default: return 5
+        }
+    }
+
+    var suggestedSpeechStrictness: Double {
+        switch self {
+        case .voice: return 4
+        case .drums: return 5
+        case .flute, .clarinet: return 7
+        default: return 6
+        }
+    }
+
+    func applyingDetectionDefaults(to settings: ClassifierSettings) -> ClassifierSettings {
+        var next = settings
+        next.instrumentPreset = self
+        next.sensitivity = suggestedSensitivity
+        next.speechStrictness = suggestedSpeechStrictness
+        return next
     }
 }
 
@@ -135,6 +256,47 @@ enum SaveDestinationKind: String, Codable, CaseIterable, Identifiable {
         case .webhook: return "Custom HTTP Endpoint"
         }
     }
+}
+
+struct CalendarIntegrationSettings: Codable, Equatable {
+    var enabled: Bool
+    var calendarIdentifier: String
+    var calendarTitle: String
+
+    static let `default` = CalendarIntegrationSettings(
+        enabled: false,
+        calendarIdentifier: "",
+        calendarTitle: ""
+    )
+}
+
+struct CalendarEventDraft: Equatable {
+    var title: String
+    var notes: String
+    var start: Date
+    var end: Date
+
+    static func make(
+        name: String,
+        instrument: String,
+        minutes: Double,
+        startedAt: Date
+    ) -> CalendarEventDraft {
+        let rounded = (minutes * 10).rounded() / 10
+        let duration = max(60, rounded * 60)
+        return CalendarEventDraft(
+            title: "Practice: \(name) · \(instrument)",
+            notes: "\(name) practiced \(instrument) for \(rounded) minutes.",
+            start: startedAt,
+            end: startedAt.addingTimeInterval(duration)
+        )
+    }
+}
+
+enum FamilyDisplayHook {
+    /// Skylight, Cozi, and FamilyWall do not publish a supported public API.
+    /// Posting to Apple or Google Calendar is the supported path; those apps can sync the calendar.
+    static let supportedPath = "calendar-sync"
 }
 
 struct SaveDestinationSettings: Codable, Equatable {

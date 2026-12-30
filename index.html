@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Practice">
-<title>Wagner Practice Timer</title>
+<title>Practice Timer</title>
 <style>
-  :root { --bg:#FFF8EC; --ink:#2B2340; --soft:#6B6385; --card:#fff; --go:#22B07D; --stop:#F2994A; }
+  :root { --bg:#F4EBDD; --ink:#2A2118; --soft:#6E6258; --card:#FFF9F1; --go:#2F8F6B; --stop:#D9843B; --accent:#C46B3A; --line:#E4D5C4; --elev:#FFF9F1; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1B1714; --ink:#F6EFE6; --soft:#C9BBAE; --card:#26211C; --go:#3CB584; --stop:#E39A55; --accent:#E08A58; --line:#3A332C; --elev:#26211C; }
+  }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
     font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif; overflow:hidden; }
@@ -17,8 +20,8 @@
   .sub { font-size:max(18px,min(2.6vw,26px)); font-size:clamp(18px,2.6vw,26px); color:var(--soft); margin:0 0 32px; }
   .kids { display:flex; flex-wrap:wrap; gap:24px; justify-content:center; }
   /* Two columns on an iPad, one column on a phone. min() is not required (iOS 12). */
-  .kid { border:0; border-radius:32px; flex:1 1 46%; max-width:340px; min-width:230px; padding:20px 12px; color:#fff; cursor:pointer;
-    font:inherit; box-shadow:0 10px 0 rgba(0,0,0,.15); transition:transform .1s; }
+  .kid { border:0; border-radius:28px; flex:1 1 46%; max-width:340px; min-width:230px; padding:22px 12px; color:#fff; cursor:pointer;
+    font:inherit; box-shadow:0 12px 24px rgba(42,33,24,.18); transition:transform .12s, box-shadow .12s; }
   .kid:active { transform:translateY(6px); box-shadow:0 4px 0 rgba(0,0,0,.15); }
   .kid .emoji { font-size:60px; display:block; }
   .kid .name { font-size:34px; font-weight:800; display:block; margin-top:6px; }
@@ -36,7 +39,7 @@
   .meter > i { position:absolute; top:-3px; bottom:-3px; width:3px; background:var(--ink); opacity:.5; }
   .row { display:flex; gap:16px; margin-top:28px; flex-wrap:wrap; justify-content:center; }
   .btn { border:0; border-radius:22px; padding:18px 36px; font:inherit; font-size:26px; font-weight:800; cursor:pointer; }
-  .btn.big { font-size:40px; padding:26px 64px; background:var(--go); color:#fff; box-shadow:0 8px 0 #158A60; }
+  .btn.big { font-size:40px; padding:26px 64px; background:var(--go); color:#fff; box-shadow:0 10px 22px rgba(31,107,78,.28); }
   .btn.done { background:#EDE6F7; color:var(--ink); }
   .btn.alt { background:#fff; color:var(--ink); border:3px solid #EDE6F7; }
   .gear { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; position:fixed; top:14px; right:16px; z-index:20; border:0; background:none; font-size:26px; opacity:.35; padding:10px; cursor:pointer; }
@@ -54,7 +57,19 @@
   #celebrate > *:not(canvas) { position:relative; z-index:6; }
   .panel { position:fixed; top:0; right:0; bottom:0; left:0; inset:0; background:rgba(43,35,64,.55); display:none; align-items:center; justify-content:center; z-index:30; }
   .panel.on { display:flex; }
-  .sheet { background:#fff; border-radius:28px; padding:28px; width:min(92vw,620px); max-height:90vh; overflow:auto; -webkit-overflow-scrolling:touch; text-align:left; }
+  .sheet { background:var(--elev); color:var(--ink); border-radius:28px; padding:28px; width:min(92vw,680px); max-height:90vh; overflow:auto; -webkit-overflow-scrolling:touch; text-align:left; box-shadow:0 18px 40px rgba(0,0,0,.18); }
+  .sheet h3 { margin:22px 0 8px; font-size:20px; }
+  .profile-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .profile-row button { font:inherit; }
+  .wiz { position:fixed; inset:0; background:var(--bg); z-index:40; display:none; flex-direction:column; padding:24px; }
+  .wiz.on { display:flex; }
+  .wiz .card { background:var(--elev); border-radius:28px; padding:28px; width:min(92vw,720px); margin:auto; max-height:86vh; overflow:auto; box-shadow:0 16px 36px rgba(42,33,24,.12); }
+  .wiz h2 { margin:0 0 8px; font-size:clamp(28px,4vw,42px); }
+  .choice { display:inline-flex; align-items:center; gap:8px; margin:6px; padding:10px 14px; border-radius:16px; border:2px solid var(--line); background:var(--card); color:var(--ink); font:inherit; cursor:pointer; }
+  .choice.sel { border-color:var(--accent); background:rgba(196,107,58,.14); }
+  .swatch { width:34px; height:34px; border-radius:50%; border:3px solid transparent; cursor:pointer; }
+  .swatch.sel { border-color:var(--ink); }
+  .empty-home { background:var(--elev); border-radius:28px; padding:28px; max-width:520px; box-shadow:0 12px 28px rgba(42,33,24,.08); }
   .sheet h2 { margin:0 0 12px; }
   .sheet label { display:block; font-weight:700; margin:18px 0 6px; }
   .sheet input[type=range] { width:100%; }
@@ -225,9 +240,14 @@
 <section class="screen scroll on" id="pick">
   <div class="wrap">
   <h1>Who's practicing?</h1>
-  <p class="sub">Tap your name and instrument, then tap Start.</p>
+  <p class="sub">Tap a musician and instrument, then tap Start.</p>
   <div class="toast" id="toast" role="status"></div>
   <div class="kids" id="kids"></div>
+  <div class="empty-home" id="emptyHome" style="display:none">
+    <h2 style="margin-top:0">No musicians yet</h2>
+    <p class="small">Add the people who practice here. You can add more than one instrument for the same person.</p>
+    <div class="row"><button class="btn big" id="emptyAdd" style="font-size:22px;padding:14px 28px">Add a musician</button></div>
+  </div>
   <p class="note">The clock only runs while your instrument is playing. 🎶 Today's time is saved, so you can stop and pick up where you left off later. If it hears no sound for 3 minutes, practice is saved and ended.</p>
   </div>
 </section>
@@ -323,10 +343,42 @@
   </div></div>
 </section>
 
-<!-- Parent settings -->
+<!-- Setup wizard -->
+<div class="wiz" id="wizard" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="small" id="wizStep">Step 1 of 3</span>
+      <button class="btn alt" id="wizSkip" type="button" style="font-size:16px;padding:8px 14px">Skip</button>
+    </div>
+    <h2 id="wizTitle">Add your first musician</h2>
+    <p class="small" id="wizHelp">Use any name you like. You can add more people later in Settings.</p>
+    <div id="wizBody"></div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn alt" id="wizBack" type="button" style="font-size:18px;padding:12px 20px">Back</button>
+      <button class="btn big" id="wizNext" type="button" style="font-size:22px;padding:14px 28px">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
 <div class="panel" id="panel"><div class="sheet">
-  <h2>Parent settings</h2>
+  <h2>Settings</h2>
   <p class="small">During practice, sound is checked live on this iPad to see if an instrument is playing. No sound is recorded or uploaded; only practice minutes are logged.</p>
+  <h3>Musicians and instruments</h3>
+  <div id="profileList"></div>
+  <button class="btn alt" id="addProfileBtn" type="button" style="font-size:18px;padding:12px 20px;margin-top:10px">Add musician / instrument</button>
+  <h3>Instrument presets</h3>
+  <p class="small">Pick a preset to apply a starting microphone range. Other / custom uses a wide range.</p>
+  <select id="presetPick" aria-label="Instrument preset" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></select>
+  <h3>Integrations</h3>
+  <label><input type="checkbox" id="calOn"> Post finished sessions to Google Calendar</label>
+  <p class="small">Off by default. After a session finishes, the page can add who practiced, the instrument, and the minutes. Family wall displays such as Skylight can show a Google calendar they already sync. Skylight, Cozi, and FamilyWall do not publish a public API, so calendar sync is the supported path.</p>
+  <label>Google OAuth client ID</label>
+  <input type="text" id="calClient" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off">
+  <label>Calendar ID</label>
+  <input type="text" id="calId" placeholder="primary" autocomplete="off">
+  <p class="small" id="calMsg"></p>
+  <button class="btn alt" id="rerunSetup" type="button" style="font-size:18px;padding:12px 20px;margin-top:12px">Run setup again</button>
   <label>Sensitivity: <span id="sensVal"></span></label>
   <input type="range" id="sens" min="1" max="10" step="1">
   <p class="small">Higher means quiet playing still counts. Lower means only louder playing counts. Leave this in the middle unless soft playing is missed or the room is very noisy. The clock also listens for a musical tone, so TV, doors, and most room noise do not count. A voice right next to the iPad can still sometimes count, because talking has a pitch too.</p>
@@ -402,7 +454,14 @@ function analyzeTone(bytes, opts) {
   var drop6 = 6 / dbPerByte; // bytes that equal about 6 dB
 
   // Student-sized fundamental ranges. Preference only — never a hard gate.
-  var prefer = ({ Piano: { lo: 80, hi: 2200 }, Violin: { lo: 190, hi: 3200 }, Trumpet: { lo: 145, hi: 1600 } })[instrument] || null;
+  var prefer = ({
+    Piano: { lo: 80, hi: 2200 }, Guitar: { lo: 80, hi: 1200 }, Bass: { lo: 40, hi: 400 },
+    Violin: { lo: 190, hi: 3200 }, Viola: { lo: 130, hi: 2000 }, Cello: { lo: 65, hi: 1200 },
+    Flute: { lo: 250, hi: 2500 }, Clarinet: { lo: 140, hi: 1800 }, Saxophone: { lo: 100, hi: 1400 },
+    Trumpet: { lo: 145, hi: 1600 }, Trombone: { lo: 80, hi: 900 }, 'French horn': { lo: 80, hi: 900 },
+    'Drums / percussion': { lo: 40, hi: 800 }, Voice: { lo: 80, hi: 1100 }, Ukulele: { lo: 250, hi: 900 },
+    Harp: { lo: 60, hi: 2000 }
+  })[instrument] || null;
 
   var iMax = Math.min(n - 1, Math.floor((sampleRate * 0.46) / binHz));
   if (iMax < 16) return empty;
@@ -960,18 +1019,34 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   levelToDb: levelToDb, createOnsetDetector: createOnsetDetector, createTempoEstimator: createTempoEstimator, compareTempo: compareTempo,
   noteTitle: noteTitle, ICON: ICON, DIR_ICON: DIR_ICON, TYPE_LABEL: TYPE_LABEL };
 </script>
-<button class="gear" id="gear" aria-label="Parent settings" type="button">⚙️</button>
+<button class="gear" id="gear" aria-label="Settings" type="button">⚙️</button>
 <script>
 (function () {
   // ---------- Config ----------
   // Two cards can share a name. Each session logs this object's name AND instrument.
   // Lesson notes are off, so per-name note storage is not used.
-  var KIDS = [
-    { name: 'Abram', instrument: 'Piano',  minutes: 40, emoji: '🎹', color: '#7C6CF2' },
-    { name: 'Abram', instrument: 'Trumpet', minutes: 25, emoji: '🎺', color: '#C46E1A' },
-    { name: 'Eden',  instrument: 'Piano',  minutes: 20, emoji: '🎹', color: '#F06292' },
-    { name: 'Ellis', instrument: 'Violin', minutes: 20, emoji: '🎻', color: '#26A69A' }
+  var PRESETS = [
+    { name: 'Piano', emoji: '🎹', sens: 5, strict: 6 },
+    { name: 'Guitar', emoji: '🎸', sens: 5, strict: 6 },
+    { name: 'Bass', emoji: '🎸', sens: 5, strict: 6 },
+    { name: 'Violin', emoji: '🎻', sens: 6, strict: 6 },
+    { name: 'Viola', emoji: '🎻', sens: 6, strict: 6 },
+    { name: 'Cello', emoji: '🎻', sens: 5, strict: 6 },
+    { name: 'Flute', emoji: '🎶', sens: 6, strict: 7 },
+    { name: 'Clarinet', emoji: '🎶', sens: 5, strict: 7 },
+    { name: 'Saxophone', emoji: '🎷', sens: 5, strict: 6 },
+    { name: 'Trumpet', emoji: '🎺', sens: 5, strict: 6 },
+    { name: 'Trombone', emoji: '🎺', sens: 5, strict: 6 },
+    { name: 'French horn', emoji: '🎺', sens: 5, strict: 6 },
+    { name: 'Drums / percussion', emoji: '🥁', sens: 7, strict: 5 },
+    { name: 'Voice', emoji: '🎤', sens: 6, strict: 4 },
+    { name: 'Ukulele', emoji: '🎸', sens: 6, strict: 6 },
+    { name: 'Harp', emoji: '🎵', sens: 5, strict: 6 },
+    { name: 'Other / custom', emoji: '🎵', sens: 5, strict: 6 }
   ];
+  var PALETTE = ['#C46B3A', '#2F6F8F', '#3D8B6E', '#8B5E83', '#C4922A', '#4F6D7A', '#B85C38', '#5C6B4A'];
+  var AVATARS = ['🎹', '🎸', '🎻', '🎺', '🥁', '🎤', '🎷', '🎵', '⭐️', '🌟'];
+  var KIDS = [];
   var NOTES_ON = false;      // hide lesson notes, listening, and review; minute logging stays
   var LOUD_COACH_ON = false; // no louder/softer prompts, summaries, or "usual loudness"
   var DEFAULT_LOG_URL = 'https://script.google.com/macros/s/AKfycbyrQFq9aeZiwDeV-N7UFdkFFm03anLJu8McENo7iP0UZUT8_DBu7oRvxHaYAZdhRmIN/exec';
@@ -996,7 +1071,7 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); var m = Math.floor(sec / 60), s = sec % 60; return m + ':' + (s < 10 ? '0' : '') + s; }
 
   // ---------- Today's saved practice time (per kid + instrument, resets at local midnight) ----------
-  // Stored as day.YYYY-MM-DD = { "Abram|Piano": seconds, ... }. The page's own clock is local time (Indianapolis on the family iPad).
+  // Stored as day.YYYY-MM-DD = { "Name|Instrument": seconds, ... }. The page's own clock is local time.
   var QS = (function () { var o = {}; (location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); o[decodeURIComponent(i < 0 ? kv : kv.slice(0, i))] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); }); return o; })();
   // End practice after this long with no sound at all. ?quietEnd=SECONDS is a test-only override for this page load.
   var QUIET_END_MS = (QS.quietEnd && +QS.quietEnd > 0 ? +QS.quietEnd : 180) * 1000;
@@ -1215,20 +1290,42 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
 
   // ---------- Session ----------
   var kid = null, session = null, tick = null;
+  function saveProfiles() { store.set('profiles', KIDS); }
+  function loadProfiles() {
+    var saved = store.get('profiles', null);
+    if (saved && saved.length) { KIDS = saved; return; }
+    var keys = {}, days = store.get('days', []) || [];
+    days.forEach(function (d) {
+      var m = store.get('day.' + d, {}) || {};
+      Object.keys(m).forEach(function (k) { keys[k] = true; });
+    });
+    var live = store.get('live', null);
+    if (live && live.kid) keys[live.kid + '|' + (live.instrument || '')] = true;
+    var migrated = [];
+    Object.keys(keys).forEach(function (key, i) {
+      var parts = key.split('|');
+      if (!parts[0] || parts[0] === 'TEST') return;
+      migrated.push({ name: parts[0], instrument: parts[1] || 'Piano', minutes: 20, emoji: '🎵', color: PALETTE[i % PALETTE.length] });
+    });
+    KIDS = migrated;
+    if (migrated.length) { saveProfiles(); store.set('onboarded', true); }
+  }
   function renderKids() {
     var box = $('kids'); box.innerHTML = '';
     KIDS.forEach(function (k) {
       var b = document.createElement('button'); b.className = 'kid'; b.style.background = k.color;
+      b.setAttribute('aria-label', k.name + ', ' + k.instrument + ', ' + k.minutes + ' minute goal');
       var dn = doneToday(k), tgt = k.minutes * 60;
       var today = dn >= tgt ? '✓ Done today' : (dn >= 1 ? fmt(dn) + ' done · ' + fmt(tgt - dn) + ' left' : '');
       b.innerHTML = '<span class="emoji">' + k.emoji + '</span><span class="name">' + k.name + '</span><span class="what">' + k.instrument + ' · ' + k.minutes + ' min</span>' + (today ? '<span class="today">' + today + '</span>' : '');
       b.onclick = function () { openKid(k); };
       box.appendChild(b);
     });
+    if ($('emptyHome')) $('emptyHome').style.display = KIDS.length ? 'none' : '';
     renderDraftBar();
   }
   function openKid(k) {
-    kid = k; toast(''); $('readyWho').textContent = k.emoji + ' ' + k.name + ' · ' + k.instrument; $('micErr').textContent = '';
+    kid = k; toast(''); applyPreset(k.instrument); $('readyWho').textContent = k.emoji + ' ' + k.name + ' · ' + k.instrument; $('micErr').textContent = '';
     var dn = doneToday(k), tgt = k.minutes * 60;
     $('readyClock').textContent = fmt(Math.max(0, tgt - dn));
     if (dn >= tgt) { $('doneToday').textContent = '✓ All ' + k.minutes + ' minutes done today. Great job!'; $('doneToday').style.display = ''; $('startBtn').style.display = 'none'; }
@@ -1543,6 +1640,7 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
     saveDone(s.kid, total, s.day); store.set('live', null);
     s.endedBy = why;
     logSession(s, completed);
+    postCalendarSession(s);
     session = null; $('quietWarn').textContent = '';
     if (why === 'done') { toast(''); celebrate(); return; }
     renderKids(); show('pick');
@@ -1633,6 +1731,10 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
     $('sens').value = det.get('sensitivity'); $('sensVal').textContent = det.get('sensitivity');
     $('quiet').value = det.get('quietMs') / 1000; $('quietVal').textContent = det.get('quietMs') / 1000;
     $('logUrl').value = store.get('logUrl', '') || logUrl(); $('vidUrl').value = store.get('vidUrl', '');
+    if ($('calOn')) $('calOn').checked = !!store.get('calOn', false);
+    if ($('calClient')) $('calClient').value = store.get('calClient', '');
+    if ($('calId')) $('calId').value = store.get('calId', 'primary');
+    renderProfileList(); fillPresetPick();
     updateQueueMsg(); updateLessonMsg(); checkServer(true); showCompatTip(); $('panel').classList.add('on');
     if (!session) startMic().then(function () { panelMic = true; (function live() { if (!panelMic || !audio) return; meter($('lvl2'), $('thr2'), det.update(readLevel(), performance.now())); setTimeout(live, 100); })(); }).catch(function () {});
   }
@@ -1645,6 +1747,9 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   }
   function closePanel() {
     store.set('logUrl', $('logUrl').value.trim()); store.set('vidUrl', $('vidUrl').value.trim());
+    if ($('calOn')) store.set('calOn', $('calOn').checked);
+    if ($('calClient')) store.set('calClient', $('calClient').value.trim());
+    if ($('calId')) store.set('calId', $('calId').value.trim() || 'primary');
     $('panel').classList.remove('on'); if (panelMic) { panelMic = false; if (!session) stopMic(); det.reset(); } srvV2 = null; flush(); flushLessons();
   }
   // Press / release events: Pointer Events where available, else touch + mouse (iOS 12 has no Pointer Events).
@@ -2137,14 +2242,176 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
     }
     if ($('nudge')) $('nudge').classList.remove('on');
   }
+  var wizStep = 1, wizDraft = { name: '', emoji: '🎹', color: PALETTE[0], instrument: 'Piano', custom: '', minutes: 20, calOn: false };
+  function presetFor(name) {
+    var key = String(name || '').toLowerCase();
+    return PRESETS.filter(function (p) { return p.name.toLowerCase() === key; })[0] || PRESETS[PRESETS.length - 1];
+  }
+  function applyPreset(name) {
+    var p = presetFor(name);
+    det.set('sensitivity', p.sens);
+    store.set('sens', p.sens);
+    store.set('preset', p.name);
+  }
+  function fillPresetPick() {
+    var sel = $('presetPick'); if (!sel) return;
+    sel.innerHTML = '';
+    PRESETS.forEach(function (p) {
+      var o = document.createElement('option'); o.value = p.name; o.textContent = p.emoji + ' ' + p.name; sel.appendChild(o);
+    });
+    sel.value = store.get('preset', 'Piano');
+    sel.onchange = function () { applyPreset(sel.value); };
+  }
+  function renderProfileList() {
+    var box = $('profileList'); if (!box) return;
+    box.innerHTML = '';
+    KIDS.forEach(function (k, i) {
+      var row = document.createElement('div'); row.className = 'profile-row';
+      row.innerHTML = '<span>' + k.emoji + '</span><span style="flex:1"><b>' + k.name + '</b> · ' + k.instrument + ' · ' + k.minutes + ' min</span>';
+      var edit = document.createElement('button'); edit.className = 'btn alt'; edit.type = 'button'; edit.textContent = 'Edit'; edit.style.fontSize = '16px'; edit.style.padding = '8px 12px';
+      edit.onclick = function () {
+        var name = prompt('Musician name', k.name); if (name === null) return;
+        var inst = prompt('Instrument', k.instrument); if (inst === null) return;
+        var mins = prompt('Daily goal (minutes)', String(k.minutes)); if (mins === null) return;
+        k.name = name.trim() || k.name; k.instrument = inst.trim() || k.instrument; k.minutes = Math.max(1, parseInt(mins, 10) || k.minutes);
+        saveProfiles(); renderProfileList(); renderKids();
+      };
+      var del = document.createElement('button'); del.className = 'btn alt'; del.type = 'button'; del.textContent = 'Delete'; del.style.fontSize = '16px'; del.style.padding = '8px 12px';
+      del.onclick = function () { KIDS.splice(i, 1); saveProfiles(); renderProfileList(); renderKids(); };
+      row.appendChild(edit); row.appendChild(del); box.appendChild(row);
+    });
+  }
+  function renderWizard() {
+    $('wizStep').textContent = 'Step ' + wizStep + ' of 3';
+    $('wizBack').style.visibility = wizStep === 1 ? 'hidden' : 'visible';
+    $('wizNext').textContent = wizStep === 3 ? 'Finish' : 'Continue';
+    var body = $('wizBody');
+    if (wizStep === 1) {
+      $('wizTitle').textContent = 'Add your first musician';
+      $('wizHelp').textContent = 'Use any name you like. You can add more people later in Settings.';
+      body.innerHTML = '<label>Name</label><input type="text" id="wizName" value="' + wizDraft.name.replace(/"/g, '') + '" style="width:100%;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)">' +
+        '<label>Avatar</label><div id="wizAvatars"></div><label>Color</label><div id="wizColors"></div>';
+      AVATARS.forEach(function (a) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'choice' + (wizDraft.emoji === a ? ' sel' : ''); b.textContent = a;
+        b.onclick = function () { wizDraft.emoji = a; renderWizard(); }; $('wizAvatars').appendChild(b);
+      });
+      PALETTE.forEach(function (c) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'swatch' + (wizDraft.color === c ? ' sel' : ''); b.style.background = c; b.setAttribute('aria-label', 'Color ' + c);
+        b.onclick = function () { wizDraft.color = c; renderWizard(); }; $('wizColors').appendChild(b);
+      });
+    } else if (wizStep === 2) {
+      $('wizTitle').textContent = 'Pick an instrument';
+      $('wizHelp').textContent = 'This sets a starting microphone sensitivity for that instrument.';
+      body.innerHTML = '<div id="wizInst"></div><div id="wizCustomWrap" style="display:none"><label>Custom instrument</label><input type="text" id="wizCustom" value="' + (wizDraft.custom || '') + '"></div>';
+      PRESETS.forEach(function (p) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'choice' + (wizDraft.instrument === p.name ? ' sel' : ''); b.textContent = p.emoji + ' ' + p.name;
+        b.onclick = function () { wizDraft.instrument = p.name; wizDraft.emoji = p.emoji; renderWizard(); }; $('wizInst').appendChild(b);
+      });
+      if (wizDraft.instrument === 'Other / custom') $('wizCustomWrap').style.display = '';
+    } else {
+      $('wizTitle').textContent = 'Daily goal and calendar';
+      $('wizHelp').textContent = 'Both of these are optional. You can change them later in Settings.';
+      body.innerHTML = '<label>Daily practice goal (minutes)</label><input type="number" id="wizMins" min="1" max="120" value="' + wizDraft.minutes + '" style="width:100%;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line)">' +
+        '<label><input type="checkbox" id="wizCal"' + (wizDraft.calOn ? ' checked' : '') + '> Post finished sessions to Google Calendar</label>' +
+        '<p class="small">Off unless you turn it on. Family wall displays can show a calendar they already sync. Permission is requested only if you enable this.</p>';
+    }
+  }
+  function maybeStartWizard() {
+    if (store.get('onboarded', false) || KIDS.length) {
+      if (KIDS.length) store.set('onboarded', true);
+      return;
+    }
+    wizStep = 1; renderWizard(); $('wizard').classList.add('on');
+  }
+  function finishWizard(skipped) {
+    if (!skipped) {
+      var nameEl = $('wizName'); if (nameEl) wizDraft.name = nameEl.value.trim();
+      var minsEl = $('wizMins'); if (minsEl) wizDraft.minutes = Math.max(1, parseInt(minsEl.value, 10) || 20);
+      var calEl = $('wizCal'); if (calEl) wizDraft.calOn = calEl.checked;
+      var customEl = $('wizCustom'); if (customEl) wizDraft.custom = customEl.value.trim();
+      if (wizDraft.name) {
+        var inst = wizDraft.instrument === 'Other / custom' ? (wizDraft.custom || 'Other') : wizDraft.instrument;
+        KIDS.push({ name: wizDraft.name, instrument: inst, minutes: wizDraft.minutes, emoji: wizDraft.emoji, color: wizDraft.color });
+        saveProfiles(); applyPreset(wizDraft.instrument);
+      }
+      store.set('calOn', !!wizDraft.calOn);
+    }
+    store.set('onboarded', true);
+    $('wizard').classList.remove('on');
+    renderKids();
+  }
+  function wireSetupUi() {
+    if ($('wizSkip')) $('wizSkip').onclick = function () { finishWizard(true); };
+    if ($('wizBack')) $('wizBack').onclick = function () { if (wizStep > 1) { wizStep--; renderWizard(); } };
+    if ($('wizNext')) $('wizNext').onclick = function () {
+      if (wizStep === 1) {
+        wizDraft.name = ($('wizName') && $('wizName').value.trim()) || '';
+        if (!wizDraft.name) return;
+      }
+      if (wizStep === 2 && $('wizCustom')) wizDraft.custom = $('wizCustom').value.trim();
+      if (wizStep < 3) { wizStep++; renderWizard(); return; }
+      finishWizard(false);
+    };
+    if ($('emptyAdd')) $('emptyAdd').onclick = function () { openPanel(); };
+    if ($('addProfileBtn')) $('addProfileBtn').onclick = function () {
+      KIDS.push({ name: 'Player ' + (KIDS.length + 1), instrument: 'Piano', minutes: 20, emoji: '🎹', color: PALETTE[KIDS.length % PALETTE.length] });
+      saveProfiles(); store.set('onboarded', true); renderProfileList(); renderKids();
+    };
+    if ($('rerunSetup')) $('rerunSetup').onclick = function () {
+      closePanel(); store.set('onboarded', false); wizStep = 1; wizDraft = { name: '', emoji: '🎹', color: PALETTE[0], instrument: 'Piano', custom: '', minutes: 20, calOn: false };
+      renderWizard(); $('wizard').classList.add('on');
+    };
+    if ($('calOn')) $('calOn').onchange = function () {
+      store.set('calOn', $('calOn').checked);
+      if ($('calOn').checked) requestGoogleCalendar();
+    };
+  }
+  function requestGoogleCalendar() {
+    var client = ($('calClient') && $('calClient').value.trim()) || store.get('calClient', '');
+    if (!client) { if ($('calMsg')) $('calMsg').textContent = 'Add a Google OAuth client ID, then turn this on again. Permission is requested only after you enable calendar posting.'; return; }
+    function start() {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) { if ($('calMsg')) $('calMsg').textContent = 'Google sign-in did not load.'; return; }
+      var tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: client,
+        scope: 'https://www.googleapis.com/auth/calendar.events',
+        callback: function (resp) {
+          if (resp && resp.access_token) { store.set('calToken', resp.access_token); if ($('calMsg')) $('calMsg').textContent = 'Google Calendar is connected.'; }
+        }
+      });
+      tokenClient.requestAccessToken();
+    }
+    if (window.google && google.accounts) { start(); return; }
+    var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = start; document.head.appendChild(s);
+  }
+  function postCalendarSession(s) {
+    if (!store.get('calOn', false) || !s || !s.kid || s.kid.name === 'TEST') return;
+    var token = store.get('calToken', '');
+    var calId = store.get('calId', 'primary') || 'primary';
+    if (!token || !window.fetch) return;
+    var mins = Math.round((s.played || 0) / 60 * 10) / 10;
+    var start = s.startedAt, end = new Date(start.getTime() + Math.max(60000, (s.played || 0) * 1000));
+    fetch('https://www.googleapis.com/calendar/v3/calendars/' + encodeURIComponent(calId) + '/events', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        summary: 'Practice: ' + s.kid.name + ' · ' + s.kid.instrument,
+        description: s.kid.name + ' practiced ' + s.kid.instrument + ' for ' + mins + ' minutes.',
+        start: { dateTime: start.toISOString() },
+        end: { dateTime: end.toISOString() }
+      })
+    }).catch(function () {});
+  }
   if (NOTES_ON && IOSV !== null && IOSV < 14.05 && !SR && $('lessonHint')) $('lessonHint').textContent = 'Grown-ups: tap 🎓 Lesson when the teacher starts, then type the teacher’s notes (live notes need a newer iPad).';
   (new Image()).src = 'dad-celebrate.gif';
+  loadProfiles();
   recoverLive(); renderKids(); flush(); flushLessons(); pullToday();
-  // Deep link: ?kid=Abram&instrument=Piano opens that kid's Start screen.
+  maybeStartWizard();
+  wireSetupUi();
+  // Deep link: ?kid=NAME&instrument=Piano opens that musician's Start screen.
   if (QS.kid) KIDS.forEach(function (k) { if (k.name.toLowerCase() === String(QS.kid).toLowerCase() && (!QS.instrument || k.instrument.toLowerCase() === String(QS.instrument).toLowerCase()) && !kid) openKid(k); });
   window.__wpt = { metro: metro, det: det, KIDS: KIDS, NOTES_ON: NOTES_ON, LOUD_COACH_ON: LOUD_COACH_ON,
     analyzeTone: typeof analyzeTone === 'function' ? analyzeTone : null,
-    logSession: logSession, getSession: function () { return session; }, doneToday: doneToday, dayOf: dayOf, QUIET_END_MS: QUIET_END_MS, finish: finish, mic: mic, HINT_MS: HINT_MS, readLevel: readLevel,
+    logSession: logSession, getSession: function () { return session; }, doneToday: doneToday, dayOf: dayOf, QUIET_END_MS: QUIET_END_MS, finish: finish, mic: mic, HINT_MS: HINT_MS, readLevel: readLevel, PRESETS: PRESETS, saveProfiles: saveProfiles, loadProfiles: loadProfiles, renderKids: renderKids,
     lessonsOf: lessonsOf, openKid: openKid, getLesson: function () { return lesson; }, checkServer: checkServer, store: store, getAudio: function () { return audio; } }; // for testing
 })();
 </script>

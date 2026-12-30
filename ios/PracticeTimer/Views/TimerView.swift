@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct TimerView: View {
     @EnvironmentObject var model: AppModel
@@ -17,7 +18,7 @@ struct TimerView: View {
 
                     Text(TimeFormat.clock(session.remainingSeconds))
                         .font(.system(size: min(geo.size.width, geo.size.height) * 0.22, weight: .black, design: .rounded))
-                        .foregroundStyle(session.diagnostics.playing && !session.paused ? Theme.ink : Color(hex: "#B9AEF7"))
+                        .foregroundStyle(session.diagnostics.playing && !session.paused ? Theme.ink : Theme.accent.opacity(0.7))
                         .monospacedDigit()
                         .minimumScaleFactor(0.4)
                         .accessibilityIdentifier("countdownClock")
@@ -26,8 +27,8 @@ struct TimerView: View {
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .padding(.horizontal, 24)
                         .padding(.vertical, 10)
-                        .background(session.diagnostics.playing && !session.paused ? Color(hex: "#DDF6EC") : Color(hex: "#FFE9D6"))
-                        .foregroundStyle(session.diagnostics.playing && !session.paused ? Color(hex: "#137A55") : Color(hex: "#B35A12"))
+                        .background(session.diagnostics.playing && !session.paused ? Theme.playingFill : Theme.waitFill)
+                        .foregroundStyle(session.diagnostics.playing && !session.paused ? Theme.playingInk : Theme.waitInk)
                         .clipShape(Capsule())
                         .accessibilityIdentifier("listenStatus")
 
@@ -56,12 +57,14 @@ struct TimerView: View {
 
                     HStack(spacing: 14) {
                         Button(session.paused ? "▶ Resume" : "⏸ Pause") {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             session.togglePause()
                         }
-                        .buttonStyle(TimerButtonStyle(fill: Theme.pause, ink: Color(hex: "#6A4B00")))
+                        .buttonStyle(TimerButtonStyle(fill: Theme.pause, ink: Theme.pauseInk))
                         .accessibilityIdentifier("pauseButton")
 
                         Button("■ End") {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             model.endPractice()
                         }
                         .buttonStyle(TimerButtonStyle(fill: Theme.end, ink: .white))
@@ -130,7 +133,7 @@ struct LevelMeter: View {
             let level = meterScale(diagnostics.rms)
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.cardLine)
-                Capsule().fill(Color(hex: "#B9AEF7")).frame(width: geo.size.width * level)
+                Capsule().fill(Theme.accent).frame(width: geo.size.width * level)
             }
         }
         .frame(width: 280, height: 10)
@@ -222,7 +225,7 @@ struct MetronomeDock: View {
         .padding(14)
         .frame(width: landscape ? 256 : nil)
         .frame(maxWidth: landscape ? 256 : .infinity)
-        .background(.white)
+        .background(Theme.bgElevated)
         .clipShape(RoundedRectangle(cornerRadius: landscape ? 24 : 22))
         .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
         .foregroundStyle(Theme.ink)

@@ -1,8 +1,8 @@
 const puppeteer = require('puppeteer-core'); const http = require('http'); const fs = require('fs');
 const URL = process.argv[2] || 'http://localhost:8772/'; const tag = URL.includes('github.io') ? 'live' : 'local';
 const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); }
-  if (q.url.startsWith('/dad-celebrate.gif')) { r.setHeader('content-type','image/gif'); return r.end(fs.readFileSync('/workspace/practice-timer/dad-celebrate.gif')); }
-  r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/practice-timer/index.html')); }).listen(8772);
+  if (q.url.startsWith('/dad-celebrate.gif')) { r.setHeader('content-type','image/gif'); return r.end(fs.readFileSync('/workspace/dad-celebrate.gif')); }
+  r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/index.html')); }).listen(8772);
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const R = []; const ok = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' ' + JSON.stringify(x) : ''));
 const secs = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
 async function open(wav, qs, w = 1024, h = 768) {
@@ -13,6 +13,8 @@ async function open(wav, qs, w = 1024, h = 768) {
   await p.setRequestInterception(true); p.on('request', r => (r.method()==='POST'||r.url().includes('script.google.com')) ? r.abort() : r.continue());
   await p.setViewport({ width: w, height: h, hasTouch: true, isMobile: true });
   await p.goto(URL + (qs || '') , { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { if (!localStorage.getItem('wpt.profiles')) { localStorage.setItem('wpt.profiles', JSON.stringify([{name:'Player 1',instrument:'Piano',minutes:40,emoji:'🎹',color:'#C46B3A'},{name:'Player 1',instrument:'Trumpet',minutes:25,emoji:'🎺',color:'#2F6F8F'},{name:'Player 2',instrument:'Piano',minutes:20,emoji:'🎹',color:'#3D8B6E'},{name:'Player 3',instrument:'Violin',minutes:20,emoji:'🎻',color:'#8B5E83'}])); localStorage.setItem('wpt.onboarded', 'true'); } });
+  await p.reload({ waitUntil: 'networkidle2' });
   await p.evaluate(() => { window.__realGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__seen = []; setInterval(() => { const w = window.__wpt.mic.why; if (w && window.__seen[window.__seen.length - 1] !== w) window.__seen.push(w); }, 50); });
   return { b, p };
 }
@@ -68,7 +70,7 @@ const st = p => p.evaluate(() => { const a = window.__wpt.getAudio(); return { s
   await b.close();
   // C: safe auto reload
   ({ b, p } = await open('play.wav', '?reloadIdleMin=0.05'));
-  await p.evaluate(() => { const w = window.__wpt; w.store.set('day.' + w.dayOf(), { 'Eden|Piano': 120 }); window.__marker = 1; });
+  await p.evaluate(() => { const w = window.__wpt; w.store.set('day.' + w.dayOf(), { 'Player 2|Piano': 120 }); window.__marker = 1; });
   await sleep(7000);
   let c1 = await p.evaluate(() => ({ marker: window.__marker || 0, eden: window.__wpt.doneToday(window.__wpt.KIDS[2]), reloadedAt: window.__wpt.store.get('reloadedAt', 0) }));
   ok('idle on home -> page reloaded, today\'s time kept', !c1.marker && c1.eden === 120 && c1.reloadedAt > 0, c1);
@@ -88,7 +90,7 @@ const st = p => p.evaluate(() => { const a = window.__wpt.getAudio(); return { s
   await p.evaluate(() => localStorage.setItem('wpt.logUrl', JSON.stringify('http://localhost:8772/log')));
   await p.tap('.kid:nth-child(4)'); await p.tap('#startBtn'); await sleep(4500);
   let d0 = await st(p);
-  ok('D0 Ellis running and counting', d0.screen === 'practice' && d0.ctx === 'running' && secs(d0.clock) < 1200, d0);
+  ok('D0 Player 3 running and counting', d0.screen === 'practice' && d0.ctx === 'running' && secs(d0.clock) < 1200, d0);
 
   // D1: iOS 'interrupted' state where ctx.resume() hangs forever -> resume timeout triggers rebuild
   await p.evaluate(() => {
@@ -125,7 +127,6 @@ const st = p => p.evaluate(() => { const a = window.__wpt.getAudio(); return { s
 
   // D3: double-tap during delayed getUserMedia -> single in-flight lock (only 1 getUserMedia call), tap recovery restores counting
   await p.evaluate(() => {
-    window.__silentMode = false;
     window.__gumCalls = 0;
     navigator.mediaDevices.getUserMedia = (c) => {
       window.__gumCalls++;
@@ -133,6 +134,7 @@ const st = p => p.evaluate(() => { const a = window.__wpt.getAudio(); return { s
     };
   });
   await p.tap('#micFix'); await sleep(120); await p.tap('#micFix');
+  await p.evaluate(() => { window.__silentMode = false; });
   let d3mid = await st(p);
   await sleep(2200);
   let d3a = await st(p); await sleep(2500); let d3b = await st(p);
@@ -197,7 +199,7 @@ const st = p => p.evaluate(() => { const a = window.__wpt.getAudio(); return { s
   await sleep(10000); let e3a = await st(p); const sawFaint = await p.evaluate(() => window.__seen.includes('faint'));
   await sleep(12000); let e3b = await st(p);
   ok('E3 faint-but-live stream detected and rebuilt, then yellow button', sawFaint && e3a.rec > r3 && e3b.fix && /yellow/.test(e3b.status), { sawFaint, e3a, e3b });
-  await p.evaluate(() => { window.__mode = ''; }); await p.tap('#micFix'); await sleep(3500); let e3c = await st(p); await sleep(2000); let e3d = await st(p);
+  await p.tap('#micFix'); await p.evaluate(() => { window.__mode = ''; }); await sleep(3500); let e3c = await st(p); await sleep(2000); let e3d = await st(p);
   ok('E3 tap restores counting', !e3c.fix && !e3c.why && secs(e3d.clock) < secs(e3c.clock), [e3c, e3d.clock]);
   // E4: stream looks healthy (room-level noise, varying) but the playing never reaches it -> hint after hintSec, no mic warning
   await p.evaluate(() => { window.__mode = 'room'; }); await sleep(11000); /* ~2.5 s playing hold + 6 s hint delay */ let e4a = await st(p); const x4a = await ex();
