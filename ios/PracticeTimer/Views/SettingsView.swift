@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var shareItems: [Any] = []
     @State private var showShare = false
     @State private var folderError = ""
+    @State private var presetGoal = 20
 
     var body: some View {
         NavigationStack {
@@ -50,6 +51,7 @@ struct SettingsView: View {
                 audio = model.audioSettings
                 save = model.saveSettings
                 calendarSettings = model.calendarSettings
+                presetGoal = model.defaultMinutes(for: audio.instrumentPreset)
                 if calendarSettings.enabled {
                     calendars = model.calendar.writableCalendars()
                 }
@@ -255,7 +257,15 @@ struct SettingsView: View {
             .accessibilityIdentifier("presetPicker")
             .onChange(of: audio.instrumentPreset) { _, preset in
                 audio = preset.applyingDetectionDefaults(to: audio)
+                presetGoal = model.defaultMinutes(for: preset)
             }
+            MinutesGoalControl(title: "Default practice goal", minutes: $presetGoal)
+                .onChange(of: presetGoal) { _, value in
+                    model.saveDefaultMinutes(value, for: audio.instrumentPreset)
+                }
+            Text("New musicians start with this goal for the selected instrument. Tap the time to type it.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Live diagnostic")
@@ -325,6 +335,7 @@ struct SettingsView: View {
 
 struct ProfileEditor: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var model: AppModel
     @State var profile: KidProfile
     @State private var preset: InstrumentPreset = .piano
     @State private var customInstrument = ""
@@ -343,7 +354,7 @@ struct ProfileEditor: View {
                 if preset == .general {
                     TextField("Custom instrument", text: $customInstrument)
                 }
-                Stepper("Daily target: \(profile.minutes) min", value: $profile.minutes, in: 1...120)
+                MinutesGoalControl(title: "Daily target", minutes: $profile.minutes)
                 Text("Avatar")
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 8) {
                     ForEach(KidProfile.avatarChoices, id: \.self) { choice in
@@ -376,6 +387,15 @@ struct ProfileEditor: View {
             .onAppear {
                 preset = InstrumentPreset.matching(instrument: profile.instrument)
                 if preset == .general { customInstrument = profile.instrument }
+                if profile.name.trimmingCharacters(in: .whitespaces).isEmpty {
+                    profile.minutes = model.defaultMinutes(for: preset)
+                }
+            }
+            .onChange(of: preset) { _, item in
+                if profile.name.trimmingCharacters(in: .whitespaces).isEmpty {
+                    profile.minutes = model.defaultMinutes(for: item)
+                    profile.emoji = item.emoji
+                }
             }
         }
     }

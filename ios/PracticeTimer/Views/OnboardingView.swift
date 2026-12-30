@@ -81,6 +81,12 @@ struct OnboardingView: View {
         }
         .background(Theme.bg)
         .accessibilityIdentifier("onboardingScreen")
+        .onAppear {
+            if model.screenshotScreen == "goalEntry" {
+                step = 3
+                minutes = 20
+            }
+        }
     }
 
     private var musicianStep: some View {
@@ -151,6 +157,7 @@ struct OnboardingView: View {
                     Button {
                         preset = item
                         emoji = item.emoji
+                        minutes = model.defaultMinutes(for: item)
                     } label: {
                         HStack {
                             Text(item.emoji)
@@ -189,11 +196,11 @@ struct OnboardingView: View {
             Text("Both of these are optional. You can skip them and change them later.")
                 .font(.title3)
                 .foregroundStyle(Theme.soft)
-            Stepper("Daily practice goal: \(minutes) min", value: $minutes, in: 1...120)
-                .font(.title3.weight(.semibold))
-                .padding(16)
-                .background(Theme.bgElevated)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+            MinutesGoalControl(
+                title: "Daily practice goal",
+                minutes: $minutes,
+                startsEditing: model.screenshotScreen == "goalEntry"
+            )
             Toggle("Add finished sessions to a calendar", isOn: $calendarOn)
                 .font(.title3.weight(.semibold))
                 .tint(Theme.go)

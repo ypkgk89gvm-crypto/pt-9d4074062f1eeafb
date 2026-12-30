@@ -30,6 +30,8 @@
 		A1B2C3D4E5F60718293A4B5C /* CalendarIntegration.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F60718293A4B5C6D /* CalendarIntegration.swift */; };
 		C3D4E5F60718293A4B5C6D7E /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E5F60718293A4B5C6D7E8F /* OnboardingView.swift */; };
 		E5F60718293A4B5C6D7E8F90 /* InstrumentAndCalendarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60718293A4B5C6D7E8F9012 /* InstrumentAndCalendarTests.swift */; };
+		11AA22BB33CC44DD55EE66F1 /* MinutesGoalControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11AA22BB33CC44DD55EE66F2 /* MinutesGoalControl.swift */; };
+		11AA22BB33CC44DD55EE66F3 /* PracticeGoalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11AA22BB33CC44DD55EE66F4 /* PracticeGoalTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,6 +71,8 @@
 		B2C3D4E5F60718293A4B5C6D /* CalendarIntegration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarIntegration.swift; sourceTree = "<group>"; };
 		D4E5F60718293A4B5C6D7E8F /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		F60718293A4B5C6D7E8F9012 /* InstrumentAndCalendarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstrumentAndCalendarTests.swift; sourceTree = "<group>"; };
+		11AA22BB33CC44DD55EE66F2 /* MinutesGoalControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinutesGoalControl.swift; sourceTree = "<group>"; };
+		11AA22BB33CC44DD55EE66F4 /* PracticeGoalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeGoalTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -79,6 +83,7 @@
 				C8B4D33DF497C3FA1330DA83 /* ProfileStoreTests.swift */,
 				BAF979262E2FB9D3D033141F /* SessionLoggerTests.swift */,
 				F60718293A4B5C6D7E8F9012 /* InstrumentAndCalendarTests.swift */,
+				11AA22BB33CC44DD55EE66F4 /* PracticeGoalTests.swift */,
 			);
 			path = PracticeTimerTests;
 			sourceTree = "<group>";
@@ -92,6 +97,7 @@
 				8161FB06DB3D3A5BEED0BB33 /* Theme.swift */,
 				1D4A86A85486E20C98248C9F /* TimerView.swift */,
 				D4E5F60718293A4B5C6D7E8F /* OnboardingView.swift */,
+				11AA22BB33CC44DD55EE66F2 /* MinutesGoalControl.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -288,6 +294,7 @@
 				D472E6A06E6A90BD92C13983 /* TimerView.swift in Sources */,
 				A1B2C3D4E5F60718293A4B5C /* CalendarIntegration.swift in Sources */,
 				C3D4E5F60718293A4B5C6D7E /* OnboardingView.swift in Sources */,
+				11AA22BB33CC44DD55EE66F1 /* MinutesGoalControl.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -299,6 +306,7 @@
 				ED7B5313D80B5AC049B29D04 /* ProfileStoreTests.swift in Sources */,
 				AE0FE472AA7EDEA7777E2DA7 /* SessionLoggerTests.swift in Sources */,
 				E5F60718293A4B5C6D7E8F90 /* InstrumentAndCalendarTests.swift in Sources */,
+				11AA22BB33CC44DD55EE66F3 /* PracticeGoalTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -348,7 +356,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = VG5W63QKRS;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -389,7 +397,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = VG5W63QKRS;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PracticeTimer/Info.plist;
@@ -411,7 +419,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = VG5W63QKRS;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PracticeTimer/Info.plist;
@@ -462,7 +470,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = VG5W63QKRS;
 				ENABLE_NS_ASSERTIONS = NO;

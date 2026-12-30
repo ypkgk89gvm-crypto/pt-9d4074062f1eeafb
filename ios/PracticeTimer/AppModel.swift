@@ -192,6 +192,14 @@ final class AppModel: ObservableObject {
         logger.flushQueue()
     }
 
+    func defaultMinutes(for preset: InstrumentPreset) -> Int {
+        settingsStore.defaultMinutes(for: preset)
+    }
+
+    func saveDefaultMinutes(_ minutes: Int, for preset: InstrumentPreset) {
+        settingsStore.saveDefaultMinutes(minutes, for: preset)
+    }
+
     func saveCalendarSettings(_ settings: CalendarIntegrationSettings) {
         calendarSettings = settings
         settingsStore.saveCalendar(settings)
@@ -260,13 +268,13 @@ final class AppModel: ObservableObject {
             if let first = profiles.first {
                 screen = .celebrate(first)
             }
-        case "wizard", "onboarding":
+        case "wizard", "onboarding", "goalEntry":
             showOnboarding = true
             screen = .home
         default:
             screen = .home
         }
-        if profiles.isEmpty && shot != "wizard" && shot != "onboarding" {
+        if profiles.isEmpty && shot != "wizard" && shot != "onboarding" && shot != "goalEntry" {
             // Screenshot fixtures only: keep cards visible without shipping family names.
             profiles = [
                 KidProfile(name: "Player 1", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#C46B3A")

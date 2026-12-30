@@ -32,3 +32,22 @@ jobs:
             -destination "$DEST" \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Capture practice-time entry screenshot
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available | awk '/iPad Pro 13-inch \(M5\)/ { if (match($0, /[0-9A-F-]{36}/)) { print substr($0, RSTART, RLENGTH); exit } }')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -name PracticeTimer.app -path '*iphonesimulator*' | head -n 1)
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.mereladybug.practicetimer -screenshotScreen goalEntry
+          sleep 4
+          mkdir -p screenshots
+          xcrun simctl io "$UDID" screenshot screenshots/practice_time_entry.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: practice-time-entry
+          path: screenshots/practice_time_entry.png

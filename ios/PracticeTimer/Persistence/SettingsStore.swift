@@ -8,6 +8,7 @@ final class SettingsStore {
     static let queueKey = "wpt.webhookQueue"
     static let liveKey = "wpt.liveSession"
     static let calendarKey = "wpt.calendarIntegration"
+    static let presetGoalsKey = "wpt.presetGoals"
 
     private let defaults: UserDefaults
     private let encoder = JSONEncoder()
@@ -56,6 +57,27 @@ final class SettingsStore {
     var metroBeats: Int {
         get { defaults.object(forKey: Self.metroBeatsKey) as? Int ?? 4 }
         set { defaults.set(newValue, forKey: Self.metroBeatsKey) }
+    }
+
+    func defaultMinutes(for preset: InstrumentPreset) -> Int {
+        let stored = loadPresetGoals()[preset.rawValue]
+        return PracticeGoal.clamp(stored ?? preset.defaultMinutes)
+    }
+
+    func saveDefaultMinutes(_ minutes: Int, for preset: InstrumentPreset) {
+        var goals = loadPresetGoals()
+        goals[preset.rawValue] = PracticeGoal.clamp(minutes)
+        if let data = try? encoder.encode(goals) {
+            defaults.set(data, forKey: Self.presetGoalsKey)
+        }
+    }
+
+    func loadPresetGoals() -> [String: Int] {
+        guard let data = defaults.data(forKey: Self.presetGoalsKey),
+              let value = try? decoder.decode([String: Int].self, from: data) else {
+            return [:]
+        }
+        return value
     }
 
     func loadCalendar() -> CalendarIntegrationSettings {
