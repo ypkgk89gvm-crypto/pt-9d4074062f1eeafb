@@ -1,6 +1,6 @@
 # Practice Timer - Music Log (native iPad / iPhone)
 
-This folder is a native Swift / SwiftUI app for the Wagner kids' practice timer. It lives only under `ios/` so the GitHub Pages site on `main` (`index.html`, `Code.gs`, and the rest of the web app) stays unchanged.
+This folder is a native Swift / SwiftUI app for practice timing and a music log. It lives only under `ios/` so the GitHub Pages site on `main` (`index.html`, `Code.gs`, and the rest of the web app) stays unchanged.
 
 The app is iPad-first (landscape and portrait) and also runs on iPhone. It needs iPadOS / iOS 17 or newer. There are no paid third-party libraries.
 
@@ -8,26 +8,23 @@ The app is iPad-first (landscape and portrait) and also runs on iPhone. It needs
 - Team ID: `VG5W63QKRS`
 - Display name: **Practice Timer**
 - App Store Connect name: **Practice Timer - Music Log** (Apple ID `6852917150`)
-- Version: `1.0` (build `1`, overridden in CI)
+- Version: `1.0` (build `2`, overridden in CI)
 
 ## What it does
 
-- Home cards for each saved kid + instrument, with today's progress toward the daily target.
+- First launch opens a short setup wizard: add a musician, pick an instrument, then optionally set a daily goal and calendar posting. The wizard can be skipped and run again from Settings.
+- Home cards for each saved musician + instrument, with today's progress toward the daily target.
 - The clock runs only while the microphone hears instrument playing. Talking, silence, a steady hum, and the built-in metronome click do not count.
-- Today's minutes are saved per kid + instrument by local calendar date, so a session can stop and resume later the same day.
+- Today's minutes are saved per musician + instrument by local calendar date, so a session can stop and resume later the same day.
 - After 3 minutes of no sound (and only while the mic is healthy), practice saves and ends.
 - Finish celebration shows the bundled `dad-celebrate.gif`, "Great job, NAME! You finished!", confetti, and Back Home.
-- Parent settings (gear on the home screen):
+- Settings (gear on the home screen):
+  - Add, edit, and delete musicians and instruments, including a wide set of instrument presets and Other / custom.
+  - Integrations: post each finished session (who, instrument, minutes) to a calendar you pick. Off by default. Calendar permission is requested only when this is turned on. Family wall displays such as Skylight can show calendars they already sync.
   - Save destination: local Documents storage (default), a Files / iCloud Drive folder, or a custom HTTP webhook that posts `{ "rows": [ ... ] }` in the same shape as `Code.gs`.
-  - Add, edit, and delete kids and instruments.
   - Audio sensitivity, music-vs-talking strictness, instrument presets, and a live diagnostic (dB, harmonicity / music confidence, Playing / Talking / Silence / Hum).
 
-On first launch the app seeds the family defaults:
-
-- Abram · Piano (40 min)
-- Abram · Trumpet (25 min)
-- Eden · Piano (20 min)
-- Ellis · Violin (20 min)
+A fresh install starts with no musicians. Existing saved profiles and today's minutes are kept on upgrade.
 
 The default log location is **Local App Storage**. Nothing is posted to a Google Sheet unless a grown-up pastes a webhook URL.
 
@@ -60,7 +57,7 @@ If that simulator name is missing, list devices with `xcrun simctl list devices 
 
 The Simulator microphone is unreliable on some Macs (CoreAudio can stall). Use a real iPad to calibrate Audio & Sensitivity. The clock, cards, metronome, settings, and celebration can still be checked in Simulator.
 
-## Install onto Richard's iPad with Xcode (paid team)
+## Install onto an iPad with Xcode (paid team)
 
 1. On the Mac, open **Xcode → Settings → Accounts** and sign in with the Apple ID for team `VG5W63QKRS`.
 2. Plug the iPad into the Mac with a cable. Unlock the iPad and tap **Trust** if asked.
@@ -83,13 +80,13 @@ App Store Connect is already set up for **Practice Timer - Music Log** (Apple ID
 2. Select the PracticeTimer target → **Signing & Capabilities** → Team = `VG5W63QKRS`, bundle ID `com.mereladybug.practicetimer`.
 3. In Xcode, set the destination to **Any iOS Device (arm64)**.
 4. **Product → Archive**. When the Organizer opens, choose **Distribute App → App Store Connect → Upload**.
-5. In App Store Connect, open the app → **TestFlight**, wait for processing, add Richard as an internal tester, and install **TestFlight** on the iPad to download the build.
+5. In App Store Connect, open the app → **TestFlight**, wait for processing, add an internal tester, and install **TestFlight** on the iPad to download the build.
 
 `ITSAppUsesNonExemptEncryption` is `false` in `Info.plist`, so export compliance should not stall the upload.
 
 ### Upload from GitHub Actions
 
-The workflow `.github/workflows/ios-testflight.yml` is manual only (`workflow_dispatch`) and runs on `macos-15`. It uses these repository secrets:
+The workflow `.github/workflows/ios-testflight.yml` is manual only (`workflow_dispatch`) and runs on the `xcode-27` runner (Xcode 27 / iOS 27 SDK). Pull requests run `.github/workflows/ios-ci.yml` to build and test without uploading. These repository secrets are used only by the TestFlight workflow:
 
 - `ASC_KEY_ID`
 - `ASC_ISSUER_ID`
@@ -114,4 +111,4 @@ xcodegen generate
 
 ## Privacy
 
-Sound is analyzed live on the device. The app does not record or upload audio. Only practice minutes (kid, instrument, times) are written to the save destination you choose.
+Sound is analyzed live on the device. The app does not record or upload audio. Only practice minutes (musician, instrument, times) are written to the save destination you choose. Calendar posting happens only if you turn that integration on and pick a calendar.

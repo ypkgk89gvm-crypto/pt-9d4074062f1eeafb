@@ -6,6 +6,9 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var audio: ClassifierSettings = .default
     @State private var save: SaveDestinationSettings = .default
+    @State private var calendarSettings: CalendarIntegrationSettings = .default
+    @State private var calendars: [(id: String, title: String)] = []
+    @State private var calendarMessage = ""
     @State private var editing: KidProfile?
     @State private var showImporter = false
     @State private var live = ClassifierDiagnostics.silent
@@ -16,16 +19,21 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                saveSection
                 profilesSection
+                integrationsSection
+                saveSection
                 audioSection
+                setupSection
             }
-            .navigationTitle("Parent settings")
+            .scrollContentBackground(.hidden)
+            .background(Theme.bg)
+            .navigationTitle("Settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         model.saveAudioSettings(audio)
                         model.saveDestination(save)
+                        model.saveCalendarSettings(calendarSettings)
                         model.audio.stop()
                         dismiss()
                     }
@@ -41,6 +49,10 @@ struct SettingsView: View {
             .onAppear {
                 audio = model.audioSettings
                 save = model.saveSettings
+                calendarSettings = model.calendarSettings
+                if calendarSettings.enabled {
+                    calendars = model.calendar.writableCalendars()
+                }
                 if model.screenshotScreen == nil {
                     startDiagnostics()
                 } else {
@@ -97,6 +109,71 @@ struct SettingsView: View {
         .accessibilityIdentifier("settingsScreen")
     }
 
+    private var profilesSection: some View {
+        Section("Musicians & instruments") {
+            ForEach(model.profiles) { profile in
+                Button {
+                    editing = profile
+                } label: {
+                    HStack {
+                        Text(profile.emoji)
+                        VStack(alignment: .leading) {
+                            Text("\(profile.name) · \(profile.instrument)")
+                                .foregroundStyle(Theme.ink)
+                            Text("\(profile.minutes) min daily goal")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Circle().fill(profile.color).frame(width: 18, height: 18)
+                    }
+                }
+                .accessibilityLabel("\(profile.name), \(profile.instrument)")
+                .accessibilityIdentifier("profile-\(profile.name)-\(profile.instrument)")
+            }
+            .onDelete { indexSet in
+                for i in indexSet {
+                    model.deleteProfile(model.profiles[i])
+                }
+            }
+            Button("Add musician / instrument") {
+                editing = KidProfile.blank(index: model.profiles.count)
+            }
+            .accessibilityIdentifier("addProfileButton")
+        }
+    }
+
+    private var integrationsSection: some View {
+        Section("Integrations") {
+            Toggle("Post finished sessions to Calendar", isOn: $calendarSettings.enabled)
+                .accessibilityIdentifier("calendarToggle")
+                .onChange(of: calendarSettings.enabled) { _, on in
+                    if on {
+                        Task { await enableCalendar() }
+                    }
+                }
+            Text("Off by default. When a session finishes, Practice Timer adds who practiced, the instrument, and the minutes to the calendar you pick. Family wall displays such as Skylight can show calendars they already sync. Those apps do not offer a public API, so calendar sync is the supported path.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if calendarSettings.enabled {
+                if calendars.isEmpty {
+                    Text(calendarMessage.isEmpty ? "Allow calendar access to choose a calendar." : calendarMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Picker("Calendar", selection: $calendarSettings.calendarIdentifier) {
+                        ForEach(calendars, id: \.id) { item in
+                            Text(item.title).tag(item.id)
+                        }
+                    }
+                    .onChange(of: calendarSettings.calendarIdentifier) { _, id in
+                        calendarSettings.calendarTitle = calendars.first(where: { $0.id == id })?.title ?? ""
+                    }
+                }
+            }
+        }
+    }
+
     private var saveSection: some View {
         Section("Save destination") {
             Picker("Where logs go", selection: $save.kind) {
@@ -150,45 +227,13 @@ struct SettingsView: View {
         }
     }
 
-    private var profilesSection: some View {
-        Section("Kids & instruments") {
-            ForEach(model.profiles) { profile in
-                Button {
-                    editing = profile
-                } label: {
-                    HStack {
-                        Text(profile.emoji)
-                        VStack(alignment: .leading) {
-                            Text("\(profile.name) · \(profile.instrument)")
-                                .foregroundStyle(Theme.ink)
-                            Text("\(profile.minutes) min · \(profile.colorHex)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Circle().fill(profile.color).frame(width: 18, height: 18)
-                    }
-                }
-                .accessibilityIdentifier("profile-\(profile.name)-\(profile.instrument)")
-            }
-            .onDelete { indexSet in
-                for i in indexSet {
-                    model.deleteProfile(model.profiles[i])
-                }
-            }
-            Button("Add kid / instrument") {
-                editing = KidProfile(name: "", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#7C6CF2")
-            }
-            .accessibilityIdentifier("addProfileButton")
-        }
-    }
-
     private var audioSection: some View {
         Section("Audio & sensitivity") {
             VStack(alignment: .leading) {
                 Text("Sensitivity: \(Int(audio.sensitivity))")
                 Slider(value: $audio.sensitivity, in: 1...10, step: 1)
                     .accessibilityIdentifier("sensitivitySlider")
+                    .accessibilityLabel("Sensitivity")
                 Text("Higher means quiet playing still counts. Lower means only louder playing counts.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -197,16 +242,20 @@ struct SettingsView: View {
                 Text("Music vs talking strictness: \(Int(audio.speechStrictness))")
                 Slider(value: $audio.speechStrictness, in: 1...10, step: 1)
                     .accessibilityIdentifier("strictnessSlider")
+                    .accessibilityLabel("Music versus talking strictness")
                 Text("Higher ignores talking more firmly. Lower is more willing to count a voice as playing.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             Picker("Instrument preset", selection: $audio.instrumentPreset) {
                 ForEach(InstrumentPreset.allCases) { preset in
-                    Text(preset.rawValue).tag(preset)
+                    Text(preset.title).tag(preset)
                 }
             }
             .accessibilityIdentifier("presetPicker")
+            .onChange(of: audio.instrumentPreset) { _, preset in
+                audio = preset.applyingDetectionDefaults(to: audio)
+            }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Live diagnostic")
@@ -231,6 +280,37 @@ struct SettingsView: View {
         }
     }
 
+    private var setupSection: some View {
+        Section("Setup") {
+            Button("Run setup again") {
+                model.audio.stop()
+                dismiss()
+                model.rerunOnboarding()
+            }
+            .accessibilityIdentifier("rerunSetupButton")
+            Text("Walks through adding a musician, picking an instrument, and optional daily goal or calendar.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func enableCalendar() async {
+        let granted = await model.calendar.requestAccess()
+        await MainActor.run {
+            if granted {
+                calendars = model.calendar.writableCalendars()
+                if calendarSettings.calendarIdentifier.isEmpty {
+                    calendarSettings.calendarIdentifier = calendars.first?.id ?? ""
+                    calendarSettings.calendarTitle = calendars.first?.title ?? ""
+                }
+                calendarMessage = calendars.isEmpty ? "No writable calendars were found." : ""
+            } else {
+                calendarSettings.enabled = false
+                calendarMessage = "Calendar access was not granted."
+            }
+        }
+    }
+
     private func startDiagnostics() {
         model.audio.requestPermission { granted in
             guard granted else { return }
@@ -246,26 +326,44 @@ struct SettingsView: View {
 struct ProfileEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var profile: KidProfile
+    @State private var preset: InstrumentPreset = .piano
+    @State private var customInstrument = ""
     var onSave: (KidProfile) -> Void
 
     var body: some View {
         NavigationStack {
             Form {
                 TextField("Name", text: $profile.name)
-                TextField("Instrument", text: $profile.instrument)
+                    .accessibilityLabel("Musician name")
+                Picker("Instrument", selection: $preset) {
+                    ForEach(InstrumentPreset.allCases) { item in
+                        Text("\(item.emoji)  \(item.title)").tag(item)
+                    }
+                }
+                if preset == .general {
+                    TextField("Custom instrument", text: $customInstrument)
+                }
                 Stepper("Daily target: \(profile.minutes) min", value: $profile.minutes, in: 1...120)
-                TextField("Emoji", text: $profile.emoji)
-                TextField("Accent color (#RRGGBB)", text: $profile.colorHex)
-                    .textInputAutocapitalization(.never)
+                Text("Avatar")
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 8) {
+                    ForEach(KidProfile.avatarChoices, id: \.self) { choice in
+                        Button(choice) { profile.emoji = choice }
+                            .font(.title)
+                    }
+                }
                 ColorPicker("Accent", selection: Binding(
                     get: { profile.color },
                     set: { profile.colorHex = $0.toHex() }
                 ))
             }
-            .navigationTitle(profile.name.isEmpty ? "New profile" : "Edit profile")
+            .navigationTitle(profile.name.isEmpty ? "New musician" : "Edit musician")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        profile.instrument = preset == .general
+                            ? (customInstrument.trimmingCharacters(in: .whitespaces).isEmpty ? "Other" : customInstrument)
+                            : preset.rawValue
+                        if profile.emoji.isEmpty { profile.emoji = preset.emoji }
                         onSave(profile)
                         dismiss()
                     }
@@ -274,6 +372,10 @@ struct ProfileEditor: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+            }
+            .onAppear {
+                preset = InstrumentPreset.matching(instrument: profile.instrument)
+                if preset == .general { customInstrument = profile.instrument }
             }
         }
     }

@@ -19,36 +19,52 @@ final class ProfileStoreTests: XCTestCase {
         super.tearDown()
     }
 
-    func testFirstLaunchSeedsFamilyDefaults() {
-        let profiles = store.loadProfiles()
-        XCTAssertEqual(profiles.count, 4)
-        XCTAssertTrue(profiles.contains { $0.name == "Abram" && $0.instrument == "Piano" && $0.minutes == 40 && $0.emoji == "🎹" && $0.colorHex == "#7C6CF2" })
-        XCTAssertTrue(profiles.contains { $0.name == "Abram" && $0.instrument == "Trumpet" && $0.minutes == 25 && $0.emoji == "🎺" && $0.colorHex == "#C46E1A" })
-        XCTAssertTrue(profiles.contains { $0.name == "Eden" && $0.instrument == "Piano" && $0.minutes == 20 && $0.emoji == "🎹" && $0.colorHex == "#F06292" })
-        XCTAssertTrue(profiles.contains { $0.name == "Ellis" && $0.instrument == "Violin" && $0.minutes == 20 && $0.emoji == "🎻" && $0.colorHex == "#26A69A" })
+    func testFirstLaunchStartsEmptyAndNeedsOnboarding() {
+        XCTAssertTrue(store.loadProfiles().isEmpty)
+        XCTAssertTrue(store.needsOnboarding)
+        let blob = String(data: defaults.data(forKey: ProfileStore.profilesKey) ?? Data(), encoding: .utf8) ?? ""
+        XCTAssertFalse(blob.contains("Abram"))
+        XCTAssertFalse(blob.contains("Eden"))
+        XCTAssertFalse(blob.contains("Ellis"))
+    }
+
+    func testExistingSavedProfilesAreKeptAndSkipOnboarding() {
+        let saved = [
+            KidProfile(name: "Alex", instrument: "Cello", minutes: 30, emoji: "🎻", colorHex: "#2F6F8F")
+        ]
+        defaults.set(try! JSONEncoder().encode(saved), forKey: ProfileStore.profilesKey)
+        defaults.set(true, forKey: ProfileStore.seededKey)
+        let migrated = ProfileStore(defaults: defaults)
+        XCTAssertEqual(migrated.loadProfiles().count, 1)
+        XCTAssertEqual(migrated.loadProfiles().first?.name, "Alex")
+        XCTAssertEqual(migrated.loadProfiles().first?.minutes, 30)
+        XCTAssertFalse(migrated.needsOnboarding)
+        XCTAssertEqual(migrated.doneSeconds(for: saved[0]), 0)
     }
 
     func testCRUDPersistsAcrossReload() {
-        var extra = KidProfile(name: "Mia", instrument: "Cello", minutes: 15, emoji: "🎻", colorHex: "#5C6BC0")
+        var extra = KidProfile(name: "Player 1", instrument: "Cello", minutes: 15, emoji: "🎻", colorHex: "#5C6BC0")
         store.add(extra)
-        XCTAssertEqual(store.loadProfiles().count, 5)
+        XCTAssertEqual(store.loadProfiles().count, 1)
 
         extra.minutes = 18
         extra.emoji = "🎼"
         store.update(extra)
         let reloaded = ProfileStore(defaults: defaults)
-        let mia = reloaded.loadProfiles().first { $0.id == extra.id }
-        XCTAssertEqual(mia?.minutes, 18)
-        XCTAssertEqual(mia?.emoji, "🎼")
+        let player = reloaded.loadProfiles().first { $0.id == extra.id }
+        XCTAssertEqual(player?.minutes, 18)
+        XCTAssertEqual(player?.emoji, "🎼")
 
         reloaded.delete(id: extra.id)
-        XCTAssertEqual(ProfileStore(defaults: defaults).loadProfiles().count, 4)
-        XCTAssertFalse(ProfileStore(defaults: defaults).loadProfiles().contains { $0.name == "Mia" })
+        XCTAssertEqual(ProfileStore(defaults: defaults).loadProfiles().count, 0)
+        XCTAssertFalse(ProfileStore(defaults: defaults).loadProfiles().contains { $0.name == "Player 1" })
     }
 
     func testResumeTodayTotalsByLocalCalendarDate() {
-        let piano = store.loadProfiles().first { $0.name == "Abram" && $0.instrument == "Piano" }!
-        let trumpet = store.loadProfiles().first { $0.name == "Abram" && $0.instrument == "Trumpet" }!
+        let piano = KidProfile(name: "Player 1", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#C46B3A")
+        let trumpet = KidProfile(name: "Player 1", instrument: "Trumpet", minutes: 20, emoji: "🎺", colorHex: "#2F6F8F")
+        store.add(piano)
+        store.add(trumpet)
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 0)!
         let store = ProfileStore(defaults: defaults, calendar: cal)

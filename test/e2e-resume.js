@@ -27,7 +27,7 @@ const secs = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; 
 (async () => {
   // ---- Run A: play, pause/resume, End, resume, then kill the browser mid-session
   let { b, p } = await open('play.wav');
-  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('wpt.logUrl', JSON.stringify('http://localhost:8766/log')); }); await p.reload({ waitUntil: 'networkidle2' });
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem('wpt.logUrl', JSON.stringify('http://localhost:8766/log')); localStorage.setItem('wpt.profiles', JSON.stringify([{name:'Player 1',instrument:'Piano',minutes:40,emoji:'🎹',color:'#C46B3A'},{name:'Player 1',instrument:'Trumpet',minutes:25,emoji:'🎺',color:'#2F6F8F'},{name:'Player 2',instrument:'Piano',minutes:20,emoji:'🎹',color:'#3D8B6E'},{name:'Player 3',instrument:'Violin',minutes:20,emoji:'🎻',color:'#8B5E83'}])); localStorage.setItem('wpt.onboarded', 'true'); }); await p.reload({ waitUntil: 'networkidle2' });
   ok('default quiet auto-end is 3 min', await p.evaluate(() => window.__wpt.QUIET_END_MS) === 180000);
   await p.screenshot({ path: SHOTS + '01-pick.png' });
   await p.click('.kid:nth-child(3)'); await p.screenshot({ path: SHOTS + '02-ready.png' });

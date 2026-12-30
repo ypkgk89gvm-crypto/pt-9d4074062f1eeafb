@@ -1,12 +1,12 @@
-// Wagner Practice Log (v3) - receives practice sessions and lesson notes from the practice timer page.
+// Practice Log (v3) - receives practice sessions and lesson notes from the practice timer page.
 // Paste into Extensions > Apps Script, then Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy
 // (that keeps the same /exec address).
 //
 //  POST {rows:[...]} or one row        -> "Log" tab, one row per practice session (same as before, plus a Coaching column)
 //  POST {type:'lesson', id, ...}        -> "Lessons" tab: Date, Kid, Instrument, Notes JSON, Transcript, Lesson ID
 //                                          (same id again = update that row; deleted:true = remove it)
-//  GET  ?kid=Abram                      -> that kid's recent lesson notes as JSON (no transcripts)
-//  GET  ?today=YYYY-MM-DD               -> {totals:{'Abram|Piano': minutes, ...}} practiced that day (so the page can resume)
+//  GET  ?kid=NAME                       -> that musician's recent lesson notes as JSON (no transcripts)
+//  GET  ?today=YYYY-MM-DD               -> {totals:{'Name|Instrument': minutes, ...}} practiced that day (so the page can resume)
 //  GET  (no parameters)                 -> {ok:true, app, version:3}
 //  v3: Log rows also get 'Day total (min)' and 'Ended by' (done / end / quiet / closed).
 var LOG_HEADERS = ['Date', 'Start time', 'Kid', 'Instrument', 'Target minutes', 'Actual playing minutes', 'Completed', 'Session length (min)', 'Session ID', 'Coaching', 'Day total (min)', 'Ended by'];
@@ -65,7 +65,7 @@ function saveLesson_(L) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.today) return json_(todayTotals_(String(p.today)));
-  if (!p.kid) return json_({ ok: true, app: 'Wagner Practice Log', version: 3 });
+  if (!p.kid) return json_({ ok: true, app: 'Practice Log', version: 3 });
   var kid = String(p.kid).toLowerCase(), limit = Math.min(30, Math.max(1, parseInt(p.limit, 10) || 10));
   var sh = SpreadsheetApp.getActive().getSheetByName('Lessons'), out = [];
   if (sh && sh.getLastRow() > 1) {

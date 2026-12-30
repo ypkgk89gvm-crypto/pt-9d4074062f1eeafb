@@ -1,0 +1,32 @@
+name: iOS CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "cursor/**"
+
+jobs:
+  build-and-test:
+    runs-on: xcode-27
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build and test
+        run: |
+          set -euo pipefail
+          DEST=$(xcrun simctl list devices available | awk -F '[()]' '/iPad Pro 13-inch/ {print $2; exit}')
+          if [ -z "$DEST" ]; then
+            DEST=$(xcrun simctl list devices available | awk -F '[()]' '/iPad/ {print $2; exit}')
+          fi
+          xcodebuild test \
+            -project ios/PracticeTimer.xcodeproj \
+            -scheme PracticeTimer \
+            -destination "platform=iOS Simulator,id=$DEST" \
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO

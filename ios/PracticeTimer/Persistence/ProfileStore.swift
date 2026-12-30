@@ -1,10 +1,13 @@
 import Foundation
 
-/// Local persistence for kid+instrument profiles and today's accumulated playing seconds.
+/// Local persistence for musician + instrument profiles and today's accumulated playing seconds.
 final class ProfileStore {
     static let profilesKey = "wpt.profiles"
     static let seededKey = "wpt.profiles.seeded"
     static let daysKey = "wpt.days"
+    static let onboardingKey = "wpt.onboarding.done"
+    static let schemaKey = "wpt.profiles.schema"
+    static let currentSchema = 2
 
     private let defaults: UserDefaults
     private let calendar: Calendar
@@ -14,17 +17,34 @@ final class ProfileStore {
     init(defaults: UserDefaults = .standard, calendar: Calendar = .current) {
         self.defaults = defaults
         self.calendar = calendar
-        seedIfNeeded()
+        migrateIfNeeded()
     }
 
-    func seedIfNeeded() {
-        if defaults.bool(forKey: Self.seededKey), loadProfiles().isEmpty == false {
+    /// Keep any profiles the user already saved. Fresh installs start empty so the setup wizard can run.
+    func migrateIfNeeded() {
+        let schema = defaults.integer(forKey: Self.schemaKey)
+        if schema >= Self.currentSchema {
             return
         }
-        if loadProfiles().isEmpty {
-            saveProfiles(KidProfile.familyDefaults)
+        let existing = loadProfiles()
+        if !existing.isEmpty {
+            defaults.set(true, forKey: Self.onboardingKey)
         }
         defaults.set(true, forKey: Self.seededKey)
+        defaults.set(Self.currentSchema, forKey: Self.schemaKey)
+    }
+
+    var needsOnboarding: Bool {
+        if defaults.bool(forKey: Self.onboardingKey) { return false }
+        return loadProfiles().isEmpty
+    }
+
+    func markOnboardingDone() {
+        defaults.set(true, forKey: Self.onboardingKey)
+    }
+
+    func resetOnboardingFlag() {
+        defaults.set(false, forKey: Self.onboardingKey)
     }
 
     func loadProfiles() -> [KidProfile] {

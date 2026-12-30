@@ -7,6 +7,7 @@ final class SettingsStore {
     static let metroBeatsKey = "wpt.metroBeats"
     static let queueKey = "wpt.webhookQueue"
     static let liveKey = "wpt.liveSession"
+    static let calendarKey = "wpt.calendarIntegration"
 
     private let defaults: UserDefaults
     private let encoder = JSONEncoder()
@@ -55,6 +56,20 @@ final class SettingsStore {
     var metroBeats: Int {
         get { defaults.object(forKey: Self.metroBeatsKey) as? Int ?? 4 }
         set { defaults.set(newValue, forKey: Self.metroBeatsKey) }
+    }
+
+    func loadCalendar() -> CalendarIntegrationSettings {
+        guard let data = defaults.data(forKey: Self.calendarKey),
+              let value = try? decoder.decode(CalendarIntegrationSettings.self, from: data) else {
+            return .default
+        }
+        return value
+    }
+
+    func saveCalendar(_ settings: CalendarIntegrationSettings) {
+        if let data = try? encoder.encode(settings) {
+            defaults.set(data, forKey: Self.calendarKey)
+        }
     }
 
     func loadQueue() -> [SessionLogRow] {

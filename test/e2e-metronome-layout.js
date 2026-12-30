@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer-core'); const http = require('http'); const fs = require('fs');
 const URL = process.argv[2] || 'http://localhost:8769/'; const tag = URL.includes('github.io') ? 'live' : 'local';
-const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/practice-timer/index.html')); }).listen(8769);
+const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/index.html')); }).listen(8769);
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const R = []; const ok = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' ' + JSON.stringify(x) : ''));
 const sizes = [['ipad-portrait',768,1024],['ipad-landscape',1024,768],['ipadair-portrait',820,1180],['ipadair-landscape',1180,820],['ipadpro-landscape',1366,1024],['phone-portrait',375,667],['phone-big',390,844],['phone-landscape',667,375]];
 (async () => {
@@ -10,6 +10,8 @@ const sizes = [['ipad-portrait',768,1024],['ipad-landscape',1024,768],['ipadair-
   await p.setRequestInterception(true); p.on('request', r => (r.method()==='POST'||r.url().includes('script.google.com')) ? r.abort() : r.continue());
   await p.setViewport({ width: sizes[0][1], height: sizes[0][2], hasTouch: true, isMobile: true });
   await p.goto(URL + '?v=' + Date.now(), { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { localStorage.setItem('wpt.profiles', JSON.stringify([{name:'Player 1',instrument:'Piano',minutes:40,emoji:'🎹',color:'#C46B3A'},{name:'Player 1',instrument:'Trumpet',minutes:25,emoji:'🎺',color:'#2F6F8F'},{name:'Player 2',instrument:'Piano',minutes:20,emoji:'🎹',color:'#3D8B6E'},{name:'Player 3',instrument:'Violin',minutes:20,emoji:'🎻',color:'#8B5E83'}])); localStorage.setItem('wpt.onboarded', 'true'); });
+  await p.reload({ waitUntil: 'networkidle2' });
   await p.tap('.kid:nth-child(1)'); await p.tap('#startBtn'); await sleep(2500);
   await p.tap('#metroToggle'); await sleep(300);
   for (const [name, w, h] of sizes) {

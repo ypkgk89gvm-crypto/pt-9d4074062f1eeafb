@@ -26,6 +26,12 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Practice Timer listens on this iPad to tell instrument playing from talking, so the clock only runs while someone is practicing. Sound is never recorded or uploaded.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Practice Timer can add a finished practice session to a calendar you choose, so family displays that sync that calendar can show it.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Practice Timer needs calendar access to list your calendars and add a finished practice session to the one you pick.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Practice Timer can add a finished practice session to the calendar you choose.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

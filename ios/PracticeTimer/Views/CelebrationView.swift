@@ -8,7 +8,7 @@ struct CelebrationView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "#2B2340").ignoresSafeArea()
+            Color(hex: "#1B1714").ignoresSafeArea()
             ConfettiView()
             VStack(spacing: 12) {
                 AnimatedGIFView(name: "dad-celebrate")
@@ -22,13 +22,13 @@ struct CelebrationView: View {
                     .accessibilityIdentifier("dadGif")
 
                 Text("Great job, \(profile.name)! You finished!")
-                    .font(.system(size: 36, weight: .heavy, design: .rounded))
+                    .font(.system(.largeTitle, design: .rounded).weight(.heavy))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("celebTitle")
                 Text("\(profile.minutes) minutes of \(profile.instrument.lowercased()) practice today. Amazing!")
                     .font(.system(size: 20, weight: .medium, design: .rounded))
-                    .foregroundStyle(Color(hex: "#E3DDFB"))
+                    .foregroundStyle(Color(hex: "#F0E2D4"))
                     .multilineTextAlignment(.center)
 
                 Button("🏠 Back Home") {

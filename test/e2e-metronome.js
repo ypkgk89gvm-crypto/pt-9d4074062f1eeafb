@@ -1,6 +1,6 @@
 const puppeteer = require('puppeteer-core'); const http = require('http'); const fs = require('fs');
 const URL = process.argv[2] || 'http://localhost:8768/';
-const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/practice-timer/index.html')); }).listen(8768);
+const srv = http.createServer((q, r) => { if (q.method==='POST'){q.resume();q.on('end',()=>r.end('{}'));return;} if (q.url.startsWith('/log')) { r.setHeader('access-control-allow-origin','*'); return r.end('{"ok":true}'); } r.setHeader('content-type','text/html'); r.end(fs.readFileSync('/workspace/index.html')); }).listen(8768);
 const sleep = ms => new Promise(r => setTimeout(r, ms)); const R = []; const ok = (n, c, x) => R.push((c ? 'PASS ' : 'FAIL ') + n + (x ? ' ' + JSON.stringify(x) : ''));
 (async () => {
   const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture=/tmp/jstest/play.wav','--autoplay-policy=no-user-gesture-required'] });
@@ -9,6 +9,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)); const R = []; const ok 
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.setRequestInterception(true); p.on('request', r => (r.method()==='POST'||r.url().includes('script.google.com')) ? r.abort() : r.continue());
   await p.goto(URL + '?v=' + Date.now(), { waitUntil: 'networkidle2' });
+  await p.evaluate(() => { localStorage.setItem('wpt.profiles', JSON.stringify([{name:'Player 1',instrument:'Piano',minutes:40,emoji:'🎹',color:'#C46B3A'},{name:'Player 1',instrument:'Trumpet',minutes:25,emoji:'🎺',color:'#2F6F8F'},{name:'Player 2',instrument:'Piano',minutes:20,emoji:'🎹',color:'#3D8B6E'},{name:'Player 3',instrument:'Violin',minutes:20,emoji:'🎻',color:'#8B5E83'}])); localStorage.setItem('wpt.onboarded', 'true'); });
+  await p.reload({ waitUntil: 'networkidle2' });
   const tag = URL.includes('github.io') ? 'live' : 'local';
   const st = () => p.evaluate(() => ({ open: document.getElementById('metro').style.display !== 'none', btn: document.getElementById('metroToggle').textContent, clock: document.getElementById('clock').textContent, running: window.__wpt.metro.isRunning() }));
   await p.tap('.kid:nth-child(4)'); await p.tap('#startBtn'); await sleep(4000);

@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import SwiftUI
+import UIKit
 
 enum AppScreen: Equatable {
     case home
@@ -18,7 +19,9 @@ final class AppModel: ObservableObject {
     @Published var showSettings = false
     @Published var audioSettings: ClassifierSettings
     @Published var saveSettings: SaveDestinationSettings
+    @Published var calendarSettings: CalendarIntegrationSettings
     @Published var micDenied = false
+    @Published var showOnboarding = false
 
     let profileStore: ProfileStore
     let settingsStore: SettingsStore
@@ -26,6 +29,7 @@ final class AppModel: ObservableObject {
     let classifier: MusicSpeechClassifier
     let audio: AudioCaptureEngine
     let metronome: MetronomeEngine
+    let calendar: CalendarIntegration
 
     @Published var session: PracticeSessionController?
 
@@ -45,9 +49,14 @@ final class AppModel: ObservableObject {
         self.audio.attach(metronome: metronome)
         self.audioSettings = settingsStore.loadAudio()
         self.saveSettings = settingsStore.loadSaveDestination()
+        self.calendarSettings = settingsStore.loadCalendar()
+        self.calendar = CalendarIntegration(settingsStore: settingsStore, allowAccess: screenshotScreen == nil)
         self.screenshotScreen = screenshotScreen
         reloadProfiles()
         applyScreenshotIfNeeded()
+        if screenshotScreen == nil {
+            showOnboarding = profileStore.needsOnboarding
+        }
         logger.flushQueue()
     }
 
@@ -106,6 +115,7 @@ final class AppModel: ObservableObject {
         )
         self.session = session
         screen = .practice
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         session.start()
         if screenshot {
             metronome.setBpm(80)
@@ -121,6 +131,8 @@ final class AppModel: ObservableObject {
         let target = session.targetSeconds
         toast = "Saved! \(session.profile.name) · \(session.profile.instrument): \(TimeFormat.clock(total)) of \(TimeFormat.clock(target)) saved for today."
         toastWarn = false
+        postCalendarIfNeeded(session)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         self.session = nil
         screen = .home
         reloadProfiles()
@@ -146,7 +158,19 @@ final class AppModel: ObservableObject {
             self.session = nil
             screen = .home
         }
+        postCalendarIfNeeded(session)
         reloadProfiles()
+    }
+
+    private func postCalendarIfNeeded(_ session: PracticeSessionController) {
+        let minutes = session.playedSeconds / 60
+        guard minutes >= 0.1 else { return }
+        calendar.postFinishedSession(
+            name: session.profile.name,
+            instrument: session.profile.instrument,
+            minutes: minutes,
+            startedAt: session.startedAt
+        )
     }
 
     func backHome() {
@@ -166,6 +190,44 @@ final class AppModel: ObservableObject {
         saveSettings = settings
         settingsStore.saveSaveDestination(settings)
         logger.flushQueue()
+    }
+
+    func saveCalendarSettings(_ settings: CalendarIntegrationSettings) {
+        calendarSettings = settings
+        settingsStore.saveCalendar(settings)
+    }
+
+    func skipOnboarding() {
+        profileStore.markOnboardingDone()
+        showOnboarding = false
+        reloadProfiles()
+    }
+
+    func rerunOnboarding() {
+        profileStore.resetOnboardingFlag()
+        showOnboarding = true
+        screen = .home
+    }
+
+    func completeOnboarding(profile: KidProfile, calendar: CalendarIntegrationSettings, preset: InstrumentPreset) {
+        if !profile.name.isEmpty {
+            if let existing = profiles.first(where: { $0.name == profile.name && $0.instrument == profile.instrument }) {
+                var updated = existing
+                updated.minutes = profile.minutes
+                updated.emoji = profile.emoji
+                updated.colorHex = profile.colorHex
+                updateProfile(updated)
+            } else {
+                addProfile(profile)
+            }
+        }
+        saveCalendarSettings(calendar)
+        var audio = audioSettings
+        audio = preset.applyingDetectionDefaults(to: audio)
+        saveAudioSettings(audio)
+        profileStore.markOnboardingDone()
+        showOnboarding = false
+        reloadProfiles()
     }
 
     func addProfile(_ profile: KidProfile) {
@@ -198,8 +260,17 @@ final class AppModel: ObservableObject {
             if let first = profiles.first {
                 screen = .celebrate(first)
             }
+        case "wizard", "onboarding":
+            showOnboarding = true
+            screen = .home
         default:
             screen = .home
+        }
+        if profiles.isEmpty && shot != "wizard" && shot != "onboarding" {
+            // Screenshot fixtures only: keep cards visible without shipping family names.
+            profiles = [
+                KidProfile(name: "Player 1", instrument: "Piano", minutes: 20, emoji: "🎹", colorHex: "#C46B3A")
+            ]
         }
     }
 }
