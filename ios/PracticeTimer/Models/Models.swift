@@ -200,7 +200,7 @@ enum PracticeGoal {
     static let minimum = 1
     static let maximum = 120
 
-    enum ParseError: Equatable {
+    enum ParseError: Error, Equatable {
         case empty
         case notAWholeNumber
         case tooSmall
