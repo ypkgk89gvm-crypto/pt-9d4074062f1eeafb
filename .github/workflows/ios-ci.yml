@@ -20,13 +20,15 @@ jobs:
       - name: Build and test
         run: |
           set -euo pipefail
-          DEST=$(xcrun simctl list devices available | awk -F '[()]' '/iPad Pro 13-inch/ {print $2; exit}')
-          if [ -z "$DEST" ]; then
-            DEST=$(xcrun simctl list devices available | awk -F '[()]' '/iPad/ {print $2; exit}')
+          DEST='platform=iOS Simulator,name=iPad Pro 13-inch (M5)'
+          if ! xcrun simctl list devices available | grep -q 'iPad Pro 13-inch (M5)'; then
+            NAME=$(xcrun simctl list devices available | awk -F '[()]' '/iPad/ {print $1; exit}' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            DEST="platform=iOS Simulator,name=$NAME"
           fi
+          echo "Using $DEST"
           xcodebuild test \
             -project ios/PracticeTimer.xcodeproj \
             -scheme PracticeTimer \
-            -destination "platform=iOS Simulator,id=$DEST" \
+            -destination "$DEST" \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO
