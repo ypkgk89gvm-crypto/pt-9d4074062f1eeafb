@@ -69,6 +69,11 @@
   .choice.sel { border-color:var(--accent); background:rgba(196,107,58,.14); }
   .swatch { width:34px; height:34px; border-radius:50%; border:3px solid transparent; cursor:pointer; }
   .swatch.sel { border-color:var(--ink); }
+  .goalctl { display:flex; align-items:center; gap:10px; margin:8px 0 4px; }
+  .goalctl button { font:inherit; }
+  .goalstep { width:44px; height:44px; border-radius:50%; border:2px solid var(--line); background:var(--card); color:var(--ink); font-size:24px; font-weight:800; }
+  .goalval { min-width:96px; border:0; background:transparent; color:var(--ink); font:inherit; font-size:28px; font-weight:800; text-decoration:underline; cursor:pointer; }
+  .goalerr { color:#C0392B; font-size:15px; min-height:1.2em; }
   .empty-home { background:var(--elev); border-radius:28px; padding:28px; max-width:520px; box-shadow:0 12px 28px rgba(42,33,24,.08); }
   .sheet h2 { margin:0 0 12px; }
   .sheet label { display:block; font-weight:700; margin:18px 0 6px; }
@@ -343,6 +348,14 @@
   </div></div>
 </section>
 
+<div class="panel" id="goalPanel" style="z-index:50"><div class="sheet">
+  <h2>Practice time</h2>
+  <p class="small">Type whole minutes, from 1 to 120.</p>
+  <input type="text" inputmode="numeric" pattern="[0-9]*" id="goalField" aria-label="Practice time in minutes" style="width:100%;font-size:36px;font-weight:800;text-align:center;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)">
+  <p class="goalerr" id="goalErr"></p>
+  <div class="row" style="justify-content:flex-end"><button class="btn alt" id="goalCancel" type="button" style="font-size:18px;padding:12px 20px">Cancel</button><button class="btn big" id="goalSet" type="button" style="font-size:20px;padding:12px 24px">Set</button></div>
+</div></div>
+
 <!-- Setup wizard -->
 <div class="wiz" id="wizard" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
   <div class="card">
@@ -370,6 +383,8 @@
   <h3>Instrument presets</h3>
   <p class="small">Pick a preset to apply a starting microphone range. Other / custom uses a wide range.</p>
   <select id="presetPick" aria-label="Instrument preset" style="width:100%;font-size:16px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"></select>
+  <label>Default practice goal</label>
+  <div id="presetGoalHost"></div>
   <h3>Integrations</h3>
   <label><input type="checkbox" id="calOn"> Post finished sessions to Google Calendar</label>
   <p class="small">Off by default. After a session finishes, the page can add who practiced, the instrument, and the minutes. Family wall displays such as Skylight can show a Google calendar they already sync. Skylight, Cozi, and FamilyWall do not publish a public API, so calendar sync is the supported path.</p>
@@ -1026,23 +1041,23 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   // Two cards can share a name. Each session logs this object's name AND instrument.
   // Lesson notes are off, so per-name note storage is not used.
   var PRESETS = [
-    { name: 'Piano', emoji: '🎹', sens: 5, strict: 6 },
-    { name: 'Guitar', emoji: '🎸', sens: 5, strict: 6 },
-    { name: 'Bass', emoji: '🎸', sens: 5, strict: 6 },
-    { name: 'Violin', emoji: '🎻', sens: 6, strict: 6 },
-    { name: 'Viola', emoji: '🎻', sens: 6, strict: 6 },
-    { name: 'Cello', emoji: '🎻', sens: 5, strict: 6 },
-    { name: 'Flute', emoji: '🎶', sens: 6, strict: 7 },
-    { name: 'Clarinet', emoji: '🎶', sens: 5, strict: 7 },
-    { name: 'Saxophone', emoji: '🎷', sens: 5, strict: 6 },
-    { name: 'Trumpet', emoji: '🎺', sens: 5, strict: 6 },
-    { name: 'Trombone', emoji: '🎺', sens: 5, strict: 6 },
-    { name: 'French horn', emoji: '🎺', sens: 5, strict: 6 },
-    { name: 'Drums / percussion', emoji: '🥁', sens: 7, strict: 5 },
-    { name: 'Voice', emoji: '🎤', sens: 6, strict: 4 },
-    { name: 'Ukulele', emoji: '🎸', sens: 6, strict: 6 },
-    { name: 'Harp', emoji: '🎵', sens: 5, strict: 6 },
-    { name: 'Other / custom', emoji: '🎵', sens: 5, strict: 6 }
+    { name: 'Piano', emoji: '🎹', sens: 5, strict: 6, minutes: 30 },
+    { name: 'Guitar', emoji: '🎸', sens: 5, strict: 6, minutes: 20 },
+    { name: 'Bass', emoji: '🎸', sens: 5, strict: 6, minutes: 20 },
+    { name: 'Violin', emoji: '🎻', sens: 6, strict: 6, minutes: 20 },
+    { name: 'Viola', emoji: '🎻', sens: 6, strict: 6, minutes: 20 },
+    { name: 'Cello', emoji: '🎻', sens: 5, strict: 6, minutes: 25 },
+    { name: 'Flute', emoji: '🎶', sens: 6, strict: 7, minutes: 20 },
+    { name: 'Clarinet', emoji: '🎶', sens: 5, strict: 7, minutes: 20 },
+    { name: 'Saxophone', emoji: '🎷', sens: 5, strict: 6, minutes: 20 },
+    { name: 'Trumpet', emoji: '🎺', sens: 5, strict: 6, minutes: 25 },
+    { name: 'Trombone', emoji: '🎺', sens: 5, strict: 6, minutes: 20 },
+    { name: 'French horn', emoji: '🎺', sens: 5, strict: 6, minutes: 20 },
+    { name: 'Drums / percussion', emoji: '🥁', sens: 7, strict: 5, minutes: 20 },
+    { name: 'Voice', emoji: '🎤', sens: 6, strict: 4, minutes: 15 },
+    { name: 'Ukulele', emoji: '🎸', sens: 6, strict: 6, minutes: 15 },
+    { name: 'Harp', emoji: '🎵', sens: 5, strict: 6, minutes: 20 },
+    { name: 'Other / custom', emoji: '🎵', sens: 5, strict: 6, minutes: 20 }
   ];
   var PALETTE = ['#C46B3A', '#2F6F8F', '#3D8B6E', '#8B5E83', '#C4922A', '#4F6D7A', '#B85C38', '#5C6B4A'];
   var AVATARS = ['🎹', '🎸', '🎻', '🎺', '🥁', '🎤', '🎷', '🎵', '⭐️', '🌟'];
@@ -2243,15 +2258,62 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
     if ($('nudge')) $('nudge').classList.remove('on');
   }
   var wizStep = 1, wizDraft = { name: '', emoji: '🎹', color: PALETTE[0], instrument: 'Piano', custom: '', minutes: 20, calOn: false };
+  var GOAL_MIN = 1, GOAL_MAX = 120;
+  function parsePracticeMinutes(raw) {
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) return { ok: false, error: 'Enter a practice time in minutes.' };
+    if (!/^[0-9]+$/.test(text)) return { ok: false, error: 'Use a whole number of minutes.' };
+    var value = parseInt(text, 10);
+    if (value < GOAL_MIN) return { ok: false, error: 'Practice time must be at least 1 minute.' };
+    if (value > GOAL_MAX) return { ok: false, error: 'Practice time can be at most 120 minutes.' };
+    return { ok: true, value: value };
+  }
+  function clampGoal(n) { n = parseInt(n, 10); if (!(n >= GOAL_MIN)) n = GOAL_MIN; if (n > GOAL_MAX) n = GOAL_MAX; return n; }
   function presetFor(name) {
     var key = String(name || '').toLowerCase();
     return PRESETS.filter(function (p) { return p.name.toLowerCase() === key; })[0] || PRESETS[PRESETS.length - 1];
+  }
+  function defaultMinutes(name) {
+    var saved = store.get('presetGoals', {}) || {};
+    var p = presetFor(name);
+    return clampGoal(saved[p.name] || p.minutes || 20);
+  }
+  var goalApply = null;
+  function openGoalEntry(current, apply) {
+    goalApply = apply;
+    $('goalField').value = String(current);
+    $('goalErr').textContent = '';
+    $('goalPanel').classList.add('on');
+    try { $('goalField').focus(); $('goalField').select(); } catch (e) {}
+  }
+  function goalControlHtml(id, minutes) {
+    return '<div class="goalctl" data-goal="' + id + '"><button type="button" class="goalstep" data-step="-1" aria-label="Decrease practice time">−</button>' +
+      '<button type="button" class="goalval" id="' + id + '" aria-label="Practice time, ' + minutes + ' minutes. Tap to type.">' + minutes + ' min</button>' +
+      '<button type="button" class="goalstep" data-step="1" aria-label="Increase practice time">+</button></div><p class="small">Tap the time to type it.</p>';
+  }
+  function bindGoalControl(id, getMinutes, setMinutes) {
+    var box = document.querySelector('[data-goal="' + id + '"]'); if (!box) return;
+    function paint() { $(id).textContent = getMinutes() + ' min'; }
+    box.querySelectorAll('.goalstep').forEach(function (btn) {
+      btn.onclick = function () { setMinutes(clampGoal(getMinutes() + parseInt(btn.getAttribute('data-step'), 10))); paint(); };
+    });
+    $(id).onclick = function () { openGoalEntry(getMinutes(), function (v) { setMinutes(v); paint(); }); };
   }
   function applyPreset(name) {
     var p = presetFor(name);
     det.set('sensitivity', p.sens);
     store.set('sens', p.sens);
     store.set('preset', p.name);
+  }
+  function renderPresetGoal() {
+    var host = $('presetGoalHost'); if (!host) return;
+    var name = ($('presetPick') && $('presetPick').value) || 'Piano';
+    host.innerHTML = goalControlHtml('presetGoalVal', defaultMinutes(name));
+    bindGoalControl('presetGoalVal', function () { return defaultMinutes(name); }, function (v) {
+      var saved = store.get('presetGoals', {}) || {};
+      saved[name] = v;
+      store.set('presetGoals', saved);
+    });
   }
   function fillPresetPick() {
     var sel = $('presetPick'); if (!sel) return;
@@ -2260,7 +2322,11 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
       var o = document.createElement('option'); o.value = p.name; o.textContent = p.emoji + ' ' + p.name; sel.appendChild(o);
     });
     sel.value = store.get('preset', 'Piano');
-    sel.onchange = function () { applyPreset(sel.value); };
+    sel.onchange = function () {
+      applyPreset(sel.value);
+      renderPresetGoal();
+    };
+    renderPresetGoal();
   }
   function renderProfileList() {
     var box = $('profileList'); if (!box) return;
@@ -2272,9 +2338,10 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
       edit.onclick = function () {
         var name = prompt('Musician name', k.name); if (name === null) return;
         var inst = prompt('Instrument', k.instrument); if (inst === null) return;
-        var mins = prompt('Daily goal (minutes)', String(k.minutes)); if (mins === null) return;
-        k.name = name.trim() || k.name; k.instrument = inst.trim() || k.instrument; k.minutes = Math.max(1, parseInt(mins, 10) || k.minutes);
-        saveProfiles(); renderProfileList(); renderKids();
+        openGoalEntry(k.minutes, function (mins) {
+          k.name = name.trim() || k.name; k.instrument = inst.trim() || k.instrument; k.minutes = mins;
+          saveProfiles(); renderProfileList(); renderKids();
+        });
       };
       var del = document.createElement('button'); del.className = 'btn alt'; del.type = 'button'; del.textContent = 'Delete'; del.style.fontSize = '16px'; del.style.padding = '8px 12px';
       del.onclick = function () { KIDS.splice(i, 1); saveProfiles(); renderProfileList(); renderKids(); };
@@ -2305,15 +2372,16 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
       body.innerHTML = '<div id="wizInst"></div><div id="wizCustomWrap" style="display:none"><label>Custom instrument</label><input type="text" id="wizCustom" value="' + (wizDraft.custom || '') + '"></div>';
       PRESETS.forEach(function (p) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'choice' + (wizDraft.instrument === p.name ? ' sel' : ''); b.textContent = p.emoji + ' ' + p.name;
-        b.onclick = function () { wizDraft.instrument = p.name; wizDraft.emoji = p.emoji; renderWizard(); }; $('wizInst').appendChild(b);
+        b.onclick = function () { wizDraft.instrument = p.name; wizDraft.emoji = p.emoji; wizDraft.minutes = defaultMinutes(p.name); renderWizard(); }; $('wizInst').appendChild(b);
       });
       if (wizDraft.instrument === 'Other / custom') $('wizCustomWrap').style.display = '';
     } else {
       $('wizTitle').textContent = 'Daily goal and calendar';
       $('wizHelp').textContent = 'Both of these are optional. You can change them later in Settings.';
-      body.innerHTML = '<label>Daily practice goal (minutes)</label><input type="number" id="wizMins" min="1" max="120" value="' + wizDraft.minutes + '" style="width:100%;font-size:20px;padding:12px;border-radius:12px;border:2px solid var(--line)">' +
+      body.innerHTML = '<label>Daily practice goal</label>' + goalControlHtml('wizGoalVal', wizDraft.minutes) +
         '<label><input type="checkbox" id="wizCal"' + (wizDraft.calOn ? ' checked' : '') + '> Post finished sessions to Google Calendar</label>' +
         '<p class="small">Off unless you turn it on. Family wall displays can show a calendar they already sync. Permission is requested only if you enable this.</p>';
+      bindGoalControl('wizGoalVal', function () { return wizDraft.minutes; }, function (v) { wizDraft.minutes = v; });
     }
   }
   function maybeStartWizard() {
@@ -2326,7 +2394,7 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   function finishWizard(skipped) {
     if (!skipped) {
       var nameEl = $('wizName'); if (nameEl) wizDraft.name = nameEl.value.trim();
-      var minsEl = $('wizMins'); if (minsEl) wizDraft.minutes = Math.max(1, parseInt(minsEl.value, 10) || 20);
+      wizDraft.minutes = clampGoal(wizDraft.minutes);
       var calEl = $('wizCal'); if (calEl) wizDraft.calOn = calEl.checked;
       var customEl = $('wizCustom'); if (customEl) wizDraft.custom = customEl.value.trim();
       if (wizDraft.name) {
@@ -2360,6 +2428,14 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
     if ($('rerunSetup')) $('rerunSetup').onclick = function () {
       closePanel(); store.set('onboarded', false); wizStep = 1; wizDraft = { name: '', emoji: '🎹', color: PALETTE[0], instrument: 'Piano', custom: '', minutes: 20, calOn: false };
       renderWizard(); $('wizard').classList.add('on');
+    };
+    if ($('goalCancel')) $('goalCancel').onclick = function () { $('goalPanel').classList.remove('on'); goalApply = null; };
+    if ($('goalSet')) $('goalSet').onclick = function () {
+      var parsed = parsePracticeMinutes($('goalField').value);
+      if (!parsed.ok) { $('goalErr').textContent = parsed.error; return; }
+      $('goalPanel').classList.remove('on');
+      if (goalApply) goalApply(parsed.value);
+      goalApply = null;
     };
     if ($('calOn')) $('calOn').onchange = function () {
       store.set('calOn', $('calOn').checked);
@@ -2411,7 +2487,7 @@ if (typeof module !== 'undefined') module.exports = { parseLessonNotes: parseLes
   if (QS.kid) KIDS.forEach(function (k) { if (k.name.toLowerCase() === String(QS.kid).toLowerCase() && (!QS.instrument || k.instrument.toLowerCase() === String(QS.instrument).toLowerCase()) && !kid) openKid(k); });
   window.__wpt = { metro: metro, det: det, KIDS: KIDS, NOTES_ON: NOTES_ON, LOUD_COACH_ON: LOUD_COACH_ON,
     analyzeTone: typeof analyzeTone === 'function' ? analyzeTone : null,
-    logSession: logSession, getSession: function () { return session; }, doneToday: doneToday, dayOf: dayOf, QUIET_END_MS: QUIET_END_MS, finish: finish, mic: mic, HINT_MS: HINT_MS, readLevel: readLevel, PRESETS: PRESETS, saveProfiles: saveProfiles, loadProfiles: loadProfiles, renderKids: renderKids,
+    logSession: logSession, getSession: function () { return session; }, doneToday: doneToday, dayOf: dayOf, QUIET_END_MS: QUIET_END_MS, finish: finish, mic: mic, HINT_MS: HINT_MS, readLevel: readLevel, PRESETS: PRESETS, parsePracticeMinutes: parsePracticeMinutes, saveProfiles: saveProfiles, loadProfiles: loadProfiles, renderKids: renderKids,
     lessonsOf: lessonsOf, openKid: openKid, getLesson: function () { return lesson; }, checkServer: checkServer, store: store, getAudio: function () { return audio; } }; // for testing
 })();
 </script>

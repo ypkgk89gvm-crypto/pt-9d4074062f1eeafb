@@ -10,6 +10,7 @@ on:
 jobs:
   build-and-test:
     runs-on: xcode-27
+    timeout-minutes: 25
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,3 +33,31 @@ jobs:
             -destination "$DEST" \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Capture practice-time entry screenshot
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available | sed -n 's/.*iPad Pro 13-inch (M5) (\([A-Fa-f0-9-]\{36\}\)).*/\1/p' | head -n 1)
+          if [ -z "$UDID" ]; then
+            echo "No iPad Pro 13-inch simulator found"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "Using simulator $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -name PracticeTimer.app -path '*iphonesimulator*' | head -n 1)
+          test -n "$APP"
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.mereladybug.practicetimer -screenshotScreen goalEntry
+          sleep 5
+          mkdir -p screenshots
+          xcrun simctl io "$UDID" screenshot screenshots/practice_time_entry.png
+          test -s screenshots/practice_time_entry.png
+
+      - name: Upload screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: practice-time-entry
+          path: screenshots/practice_time_entry.png

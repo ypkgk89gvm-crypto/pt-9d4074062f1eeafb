@@ -228,6 +228,12 @@ if (!jsdom) {
   check('setup wizard is showing', document.getElementById('wizard').className.indexOf('on') >= 0);
   check('wizard can be skipped', !!document.getElementById('wizSkip'));
   check('instrument presets include cello and custom', wpt.PRESETS.some(function (p) { return p.name === 'Cello'; }) && wpt.PRESETS.some(function (p) { return p.name === 'Other / custom'; }));
+  check('typed minutes accept 25', wpt.parsePracticeMinutes('25').ok && wpt.parsePracticeMinutes('25').value === 25);
+  check('typed minutes reject zero', wpt.parsePracticeMinutes('0').ok === false);
+  check('typed minutes reject negative', wpt.parsePracticeMinutes('-3').ok === false);
+  check('typed minutes reject too large', wpt.parsePracticeMinutes('121').ok === false);
+  check('typed minutes reject decimals', wpt.parsePracticeMinutes('12.5').ok === false);
+  check('piano preset default goal is 30', wpt.PRESETS.filter(function (p) { return p.name === 'Piano'; })[0].minutes === 30);
   check('calendar integration starts off', document.getElementById('calOn') && document.getElementById('calOn').checked === false);
 
   document.getElementById('wizSkip').click();

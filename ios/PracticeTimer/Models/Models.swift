@@ -184,6 +184,51 @@ enum InstrumentPreset: String, Codable, CaseIterable, Identifiable {
         next.speechStrictness = suggestedSpeechStrictness
         return next
     }
+
+    /// Starting daily practice goal for this instrument. Users can type a different length.
+    var defaultMinutes: Int {
+        switch self {
+        case .piano: return 30
+        case .cello, .trumpet: return 25
+        case .voice, .ukulele: return 15
+        default: return 20
+        }
+    }
+}
+
+enum PracticeGoal {
+    static let minimum = 1
+    static let maximum = 120
+
+    enum ParseError: Error, Equatable {
+        case empty
+        case notAWholeNumber
+        case tooSmall
+        case tooLarge
+
+        var message: String {
+            switch self {
+            case .empty: return "Enter a practice time in minutes."
+            case .notAWholeNumber: return "Use a whole number of minutes."
+            case .tooSmall: return "Practice time must be at least \(PracticeGoal.minimum) minute."
+            case .tooLarge: return "Practice time can be at most \(PracticeGoal.maximum) minutes."
+            }
+        }
+    }
+
+    static func clamp(_ value: Int) -> Int {
+        min(maximum, max(minimum, value))
+    }
+
+    static func parse(_ raw: String) -> Result<Int, ParseError> {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { return .failure(.empty) }
+        if text.contains(".") || text.contains(",") { return .failure(.notAWholeNumber) }
+        guard let value = Int(text) else { return .failure(.notAWholeNumber) }
+        if value < minimum { return .failure(.tooSmall) }
+        if value > maximum { return .failure(.tooLarge) }
+        return .success(value)
+    }
 }
 
 enum ListeningState: String, Codable, Equatable {
